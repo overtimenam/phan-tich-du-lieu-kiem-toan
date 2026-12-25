@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a43">
+<title>Quiz Phân tích dữ liệu trong kiểm toán</title>
+<style>
+  :root {
+    --primary: #1d5b86;
+    --primary-dark: #123b5d;
+    --primary-soft: #eaf3f8;
+    --success: #16805d;
+    --success-soft: #e9f7f0;
+    --danger: #c33d48;
+    --danger-soft: #fff0f1;
+    --bg: #f3f6f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #64748b;
+    --border: #dce4eb;
+    --shadow: 0 8px 28px rgba(16, 42, 67, 0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(145deg, #eef3f7 0%, #f7f9fb 55%, #edf4f6 100%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .container { max-width: 920px; margin: 0 auto; padding: 24px 18px 64px; }
+  header { text-align: center; padding: 28px 0 24px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--primary); background: #e6eff5; border: 1px solid #d3e2ec;
+    border-radius: 999px; padding: 5px 12px; font-size: .76rem;
+    font-weight: 800; letter-spacing: .11em; text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  header h1 { font-size: clamp(1.55rem, 4vw, 2.15rem); color: var(--primary-dark); line-height: 1.25; margin-bottom: 9px; }
+  header p { color: var(--muted); font-size: .98rem; }
+  .start-screen, .score-panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 34px 26px; box-shadow: var(--shadow);
+  }
+  .start-screen { text-align: center; }
+  .start-screen h2 { color: var(--primary-dark); font-size: 1.4rem; margin-bottom: 8px; }
+  .start-screen > p { color: var(--muted); max-width: 650px; margin: 0 auto; }
+  .bank-stat {
+    display: inline-flex; align-items: baseline; gap: 7px; margin: 20px 0 4px;
+    padding: 10px 17px; border-radius: 12px; background: #f0f5f8;
+    color: var(--primary-dark); border: 1px solid #dce8ef;
+  }
+  .bank-stat strong { font-size: 1.65rem; line-height: 1; }
+  .quiz-size-options { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 22px 0 18px; }
+  button {
+    cursor: pointer; border: 0; border-radius: 9px; padding: 11px 17px;
+    font-size: .94rem; font-weight: 700; font-family: inherit; transition: .16s ease;
+  }
+  button:focus-visible, .option:focus-within { outline: 3px solid rgba(29, 91, 134, .25); outline-offset: 2px; }
+  button:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid #a9c1d1; }
+  .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #116b4e; }
+  .size-btn { min-width: 116px; padding: 13px 16px; }
+  .size-btn .size-number { display: block; font-size: 1.45rem; font-weight: 800; line-height: 1.2; }
+  .size-btn .size-caption { display: block; font-size: .78rem; font-weight: 600; opacity: .82; margin-top: 3px; }
+  .hint { color: var(--muted); font-size: .82rem; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
+    align-items: center; background: var(--card); padding: 13px 16px;
+    border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 3px 12px rgba(16,42,67,.04);
+    margin-bottom: 16px;
+  }
+  .toolbar .info { font-size: .92rem; color: var(--muted); }
+  .toolbar .info strong { color: var(--primary); font-variant-numeric: tabular-nums; }
+  .toolbar-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+  .progress-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; margin: 0 2px 7px; }
+  .progress-bar { height: 8px; background: #e1e8ee; border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), #54a6b5); border-radius: inherit; transition: width .25s ease; }
+  .question-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 21px 22px 18px; margin-bottom: 15px; box-shadow: 0 3px 12px rgba(16,42,67,.035);
+    transition: border-color .2s, background .2s;
+  }
+  .question-card.answered-correct { border-color: #8dcdb2; background: #fbfefc; }
+  .question-card.answered-wrong { border-color: #e7a5aa; background: #fffdfd; }
+  .q-num {
+    display: inline-block; color: #fff; background: var(--primary);
+    font-size: .76rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .q-text { font-size: 1.02rem; font-weight: 700; line-height: 1.55; margin-bottom: 15px; white-space: pre-wrap; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px;
+    border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer;
+    transition: .15s ease; background: #fff;
+  }
+  .option:hover:not(.disabled) { border-color: #9bbfd2; background: #f5fafc; }
+  .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option.correct-opt { border-color: #77bd9e; background: var(--success-soft); }
+  .option.wrong-opt { border-color: #df9299; background: var(--danger-soft); }
+  .option.disabled { cursor: default; }
+  .option input { margin-top: 5px; accent-color: var(--primary); flex: 0 0 auto; }
+  .opt-label { font-weight: 800; color: var(--primary); min-width: 22px; }
+  .option-text { flex: 1; }
+  .feedback { display: none; margin-top: 12px; padding: 10px 13px; border-radius: 9px; font-size: .91rem; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--success-soft); color: #125c43; border: 1px solid #b8e2cf; }
+  .feedback.bad { background: var(--danger-soft); color: #8f2732; border: 1px solid #efc2c6; }
+  .footer-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  #quiz-area.hidden { display: none; }
+  .score-panel { display: none; text-align: center; margin-bottom: 22px; }
+  .score-panel.show { display: block; }
+  .score-big { color: var(--primary); font-size: 3.25rem; font-weight: 850; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .score-label { color: var(--muted); margin: 7px 0 17px; }
+  .score-detail { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 20px; }
+  .score-item { background: #f1f5f8; border: 1px solid #e2e9ee; min-width: 104px; padding: 10px 16px; border-radius: 10px; color: var(--muted); font-size: .88rem; }
+  .score-item .num { display: block; font-size: 1.35rem; font-weight: 800; color: var(--text); }
+  .wrong-section { text-align: left; margin-top: 24px; }
+  .wrong-section h3 { color: var(--danger); margin-bottom: 11px; font-size: 1.05rem; }
+  .wrong-list { max-height: 430px; overflow-y: auto; padding-right: 4px; }
+  .wrong-item { background: #fff8f8; border: 1px solid #f0d3d6; border-left: 4px solid var(--danger); padding: 11px 13px; margin-bottom: 9px; border-radius: 0 9px 9px 0; font-size: .9rem; }
+  .wrong-item .answer-line { margin-top: 5px; }
+  .wrong-item .explanation { color: var(--muted); margin-top: 5px; }
+  .empty-state { color: var(--success); font-weight: 700; background: var(--success-soft); border: 1px solid #c1e5d2; border-radius: 10px; padding: 13px; }
+  @media (max-width: 640px) {
+    .container { padding: 14px 12px 42px; }
+    header { padding: 20px 0 17px; }
+    header p { font-size: .88rem; }
+    .start-screen, .score-panel { padding: 26px 16px; }
+    .toolbar { align-items: stretch; }
+    .toolbar-actions { width: 100%; }
+    .toolbar-actions button { flex: 1; }
+    .question-card { padding: 16px; }
+    .q-text { font-size: .98rem; }
+    .option { padding: 10px; }
+    .size-btn { min-width: 100px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">AUDIT DATA ANALYTICS</div>
+    <h1>Quiz Ôn tập Phân tích dữ liệu trong kiểm toán</h1>
+    <p>Audit Data Analytics · Trực quan hóa dữ liệu · Excel &amp; Power Query</p>
+  </header>
+
+  <main>
+    <section id="start-screen" class="start-screen">
+      <h2>Sẵn sàng ôn tập?</h2>
+      <p>Chọn số câu cho mỗi lượt làm bài. Hệ thống sẽ chọn ngẫu nhiên từ ngân hàng câu hỏi. Khi chọn đáp án, kết quả đúng/sai và giải thích sẽ hiển thị ngay. Sau khi nộp bài, bạn có thể xem điểm tổng và rà soát các câu chưa đúng.</p>
+      <div class="bank-stat"><strong id="bank-count">178</strong><span>câu hỏi trong ngân hàng</span></div>
+      <div class="quiz-size-options">
+        <button class="btn-outline size-btn" onclick="startQuiz(15)"><span class="size-number">15</span><span class="size-caption">câu · nhanh</span></button>
+        <button class="btn-outline size-btn" onclick="startQuiz(30)"><span class="size-number">30</span><span class="size-caption">câu · vừa</span></button>
+        <button class="btn-primary size-btn" onclick="startQuiz(45)"><span class="size-number">45</span><span class="size-caption">câu · đầy đủ</span></button>
+        <button class="btn-outline size-btn" onclick="startQuiz(70)"><span class="size-number">70</span><span class="size-caption">câu · chuyên sâu</span></button>
+        <button class="btn-outline size-btn" onclick="startQuiz(ALL_QUESTIONS.length)"><span class="size-number" id="all-count">178</span><span class="size-caption">câu · toàn bộ</span></button>
+      </div>
+      <p class="hint">Mỗi lượt làm bài không lặp câu hỏi trong cùng một đề. Chọn “Toàn bộ” để luyện đủ ngân hàng câu hỏi.</p>
+    </section>
+
+    <section id="quiz-area" class="hidden">
+      <div class="toolbar">
+        <div class="info">Đã trả lời <strong id="answered-count">0</strong> / <strong id="total-count">45</strong> câu</div>
+        <div class="toolbar-actions">
+          <button class="btn-outline" onclick="startQuiz()">↻ Đề mới</button>
+          <button class="btn-success" onclick="submitQuiz()">✓ Nộp bài &amp; chấm điểm</button>
+        </div>
+      </div>
+      <div class="progress-meta"><span>Tiến độ hoàn thành</span><span id="progress-label">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+      <div id="questions-container"></div>
+      <div class="footer-actions">
+        <button class="btn-success" onclick="submitQuiz()">✓ Nộp bài &amp; chấm điểm</button>
+        <button class="btn-outline" onclick="startQuiz()">↻ Làm đề mới</button>
+      </div>
+    </section>
+
+    <section id="score-panel" class="score-panel" aria-live="polite">
+      <div class="score-big" id="score-percent">0%</div>
+      <div class="score-label">Kết quả bài làm</div>
+      <div class="score-detail">
+        <div class="score-item"><span class="num" id="score-correct">0</span>Đúng</div>
+        <div class="score-item"><span class="num" id="score-wrong">0</span>Sai / bỏ trống</div>
+        <div class="score-item"><span class="num" id="score-total">0</span>Tổng câu</div>
+      </div>
+      <div id="wrong-section" class="wrong-section" style="display:none;">
+        <h3>Các câu cần xem lại</h3>
+        <div class="wrong-list" id="wrong-list"></div>
+      </div>
+      <div class="footer-actions">
+        <button class="btn-primary" onclick="startQuiz()">↻ Làm đề mới</button>
+        <button class="btn-outline" onclick="reviewQuiz()">▤ Xem lại bài làm</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {
+    "q": "Phân tích dữ liệu trong kiểm toán giúp kiểm toán viên:",
+    "A": "Xác định xu hướng và phát hiện các điểm bất thường trong dữ liệu",
+    "B": "Chỉ thực hiện việc tổng hợp dữ liệu mà không phân tích sâu",
+    "C": "Loại bỏ hoàn toàn việc sử dụng xét đoán chuyên môn",
+    "D": "Chỉ áp dụng cho kiểm toán nội bộ và không liên quan đến kiểm toán tài chính",
+    "ans": "A",
+    "expl": "Theo giáo trình Phân tích dữ liệu trong kiểm toán, phân tích dữ liệu (Audit Data Analytics - ADA) giúp KTV khám phá các mẫu, xác định điểm bất thường, nhận diện xu hướng và trích xuất thông tin hữu ích cho mục đích kiểm toán."
+  },
+  {
+    "q": "Phương pháp phân tích nào giúp kiểm toán viên trả lời câu hỏi 'Tại sao điều này xảy ra?'",
+    "A": "Phân tích mô tả",
+    "B": "Phân tích chẩn đoán",
+    "C": "Phân tích dự đoán",
+    "D": "Phân tích đề xuất",
+    "ans": "B",
+    "expl": "Phân tích chẩn đoán (Diagnostic Analytics) tập trung vào việc tìm hiểu nguyên nhân và lý do đằng sau các biến động, xu hướng hoặc ngoại lệ trong dữ liệu ('Tại sao điều này xảy ra?')."
+  },
+  {
+    "q": "Lợi ích quan trọng của việc sử dụng đồ thị trong kiểm toán là gì?",
+    "A": "Giúp kiểm toán viên có thể loại bỏ các số liệu không cần thiết",
+    "B": "Làm cho báo cáo kiểm toán trông đẹp mắt hơn",
+    "C": "Giúp kiểm toán viên dễ dàng nhận diện xu hướng và bất thường trong dữ liệu",
+    "D": "Giảm hoàn toàn sự cần thiết của các phương pháp kiểm toán truyền thống",
+    "ans": "C",
+    "expl": "Trực quan hóa dữ liệu qua đồ thị giúp kiểm toán viên và người đọc dễ dàng phát hiện các xu hướng, mối quan hệ và giá trị ngoại lệ bất thường mà dạng bảng số thô khó thể hiện."
+  },
+  {
+    "q": "Tỷ lệ trục trong đồ thị có thể ảnh hưởng đến điều gì?",
+    "A": "Cách kiểm toán viên diễn giải mức độ biến động của dữ liệu",
+    "B": "Việc thu thập dữ liệu của kiểm toán viên",
+    "C": "Quy trình xác minh chứng từ trong kiểm toán",
+    "D": "Lựa chọn phần mềm kiểm toán sử dụng",
+    "ans": "A",
+    "expl": "Việc điều chỉnh tỷ lệ các trục (ví dụ: phóng đại hoặc thu nhỏ trục tung) làm thay đổi độ dốc của đường xu hướng, ảnh hưởng trực tiếp đến nhận thức và cách diễn giải mức độ biến động dữ liệu."
+  },
+  {
+    "q": "Phân tích dự đoán trong kiểm toán giúp kiểm toán viên:",
+    "A": "Xác định nguyên nhân của các vấn đề đã xảy ra",
+    "B": "Dự báo các xu hướng hoặc rủi ro tài chính có thể xảy ra trong tương lai",
+    "C": "Đưa ra các đề xuất cải thiện quy trình kiểm toán",
+    "D": "Chỉ thực hiện mô tả dữ liệu mà không có ứng dụng thực tế",
+    "ans": "B",
+    "expl": "Phân tích dự đoán (Predictive Analytics) áp dụng các mô hình thống kê và học máy để dự báo khả năng xảy ra các sự kiện, rủi ro hoặc xu hướng trong tương lai dựa trên dữ liệu quá khứ."
+  },
+  {
+    "q": "Công cụ nào dưới đây được sử dụng phổ biến để phân tích và trực quan hóa dữ liệu trong kiểm toán?",
+    "A": "Power BI",
+    "B": "Microsoft Word",
+    "C": "Google Docs",
+    "D": "Photoshop",
+    "ans": "A",
+    "expl": "Microsoft Power BI là công cụ Business Intelligence và trực quan hóa dữ liệu được sử dụng phổ biến trong kiểm toán để tạo dashboard tương tác và phân tích tập dữ liệu lớn."
+  },
+  {
+    "q": "Bảng tổng hợp (Pivot Table) trong kiểm toán giúp kiểm toán viên:",
+    "A": "Tự động sắp xếp, tổng hợp và phân tích dữ liệu",
+    "B": "Xác định nguyên nhân của các sai sót trong báo cáo tài chính",
+    "C": "Loại bỏ hoàn toàn việc phải đọc dữ liệu số",
+    "D": "Kiểm tra độ chính xác của từng bút toán trong sổ cái",
+    "ans": "A",
+    "expl": "Pivot Table cho phép tổng hợp, nhóm, xoay và tính toán dữ liệu đa chiều một cách linh hoạt mà không làm thay đổi dữ liệu gốc."
+  },
+  {
+    "q": "Nhận định nào sau đây KHÔNG đúng về phân tích dữ liệu trong kiểm toán?",
+    "A": "Giúp KTV kiểm tra 100% tổng thể thay vì chỉ lấy mẫu",
+    "B": "Thay thế hoàn toàn xét đoán chuyên môn của KTV",
+    "C": "Hỗ trợ đánh giá rủi ro sai sót trọng yếu tốt hơn",
+    "D": "Phát hiện nhanh chóng các giao dịch bất thường",
+    "ans": "B",
+    "expl": "Phân tích dữ liệu là công cụ hỗ trợ, không thể thay thế xét đoán chuyên môn (Professional Judgment) và thái độ hoài nghi nghề nghiệp của kiểm toán viên."
+  },
+  {
+    "q": "Kiểm toán viên có kinh nghiệm có thể làm gì để cải thiện đồ thị phân tích dữ liệu?",
+    "A": "Chỉ sử dụng các đề xuất đồ thị từ phần mềm mà không điều chỉnh gì",
+    "B": "Thêm càng nhiều thông tin vào đồ thị càng tốt để tránh sai sót",
+    "C": "Đánh giá và điều chỉnh định dạng đồ thị để đảm bảo truyền tải thông tin chính xác và rõ ràng",
+    "D": "Tránh sử dụng đồ thị trong kiểm toán vì có thể gây hiểu nhầm",
+    "ans": "C",
+    "expl": "KTV cần vận dụng kinh nghiệm để thiết kế đồ thị phù hợp với mục tiêu kiểm toán, chọn loại biểu đồ và tỷ lệ tối ưu nhằm truyền tải thông tin trung thực, không gây hiểu lầm."
+  },
+  {
+    "q": "Phân tích đề xuất trong kiểm toán giúp kiểm toán viên:",
+    "A": "Tóm tắt dữ liệu mà không cần đưa ra khuyến nghị",
+    "B": "Đưa ra các biện pháp xử lý hoặc cải thiện dựa trên dữ liệu phân tích",
+    "C": "Chỉ mô tả dữ liệu mà không đưa ra dự báo hoặc đề xuất",
+    "D": "Kiểm tra lại dữ liệu kiểm toán mà không cần thực hiện phân tích sâu",
+    "ans": "B",
+    "expl": "Phân tích đề xuất (Prescriptive Analytics) giúp trả lời câu hỏi 'Chúng ta nên làm gì?' bằng cách đề xuất phương án tối ưu và các hành động kiểm toán/xử lý rủi ro phù hợp."
+  },
+  {
+    "q": "Những yếu tố nào có thể khiến đồ thị trở nên kém hiệu quả?",
+    "A": "Tỷ lệ trục không phù hợp",
+    "B": "Quá nhiều thông tin làm rối mắt người xem",
+    "C": "Thiếu các chi tiết quan trọng cần thiết",
+    "D": "Cả ba đáp án đều đúng",
+    "ans": "D",
+    "expl": "Một đồ thị kém hiệu quả thường do tỷ lệ trục làm bóp méo dữ liệu, quá tải thông tin rác hoặc thiếu nhãn/chi tiết quan trọng để giải thích bối cảnh."
+  },
+  {
+    "q": "Kiểm toán viên nên làm gì khi sử dụng đồ thị để phân tích dữ liệu?",
+    "A": "Luôn sử dụng đồ thị được đề xuất mà không cần xem xét",
+    "B": "Đánh giá xem đồ thị có phù hợp với mục tiêu phân tích hay không trước khi sử dụng",
+    "C": "Không sử dụng đồ thị vì có thể gây hiểu nhầm",
+    "D": "Chỉnh sửa đồ thị theo cảm tính mà không dựa vào dữ liệu thực tế",
+    "ans": "B",
+    "expl": "Trước khi sử dụng đồ thị, KTV phải xem xét liệu định dạng biểu đồ đó có hỗ trợ đạt được mục tiêu kiểm toán và phản ánh đúng bản chất dữ liệu hay không."
+  },
+  {
+    "q": "Tại sao kiểm toán viên cần sử dụng xét đoán chuyên môn khi làm việc với đồ thị và bảng biểu?",
+    "A": "Để đảm bảo dữ liệu được trình bày chính xác và dễ hiểu",
+    "B": "Vì phần mềm đôi khi không đề xuất định dạng phù hợp nhất",
+    "C": "Nhằm tránh việc hiểu sai dữ liệu do cách trình bày không chính xác",
+    "D": "Tất cả các đáp án trên đều đúng",
+    "ans": "D",
+    "expl": "Xét đoán chuyên môn giúp KTV nhận biết các điểm yếu của đồ thị mặc định từ phần mềm, điều chỉnh hiển thị và đảm bảo người xem hiểu đúng bản chất rủi ro kiểm toán."
+  },
+  {
+    "q": "Đồ thị thể hiện xu hướng tỷ lệ lợi nhuận gộp theo từng tháng có thể giúp kiểm toán viên:",
+    "A": "Xác định các tháng có giá trị cao hoặc thấp bất thường",
+    "B": "Phát hiện nguyên nhân cụ thể của biến động tài chính",
+    "C": "Tự động sửa lỗi kiểm toán trong báo cáo tài chính",
+    "D": "Thay thế hoàn toàn phương pháp kiểm toán truyền thống",
+    "ans": "A",
+    "expl": "Biểu đồ xu hướng tỷ lệ lợi nhuận gộp theo tháng giúp KTV dễ dàng khoanh vùng các tháng có sự biến động đột biến so với bình thường để tập trung kiểm tra chi tiết."
+  },
+  {
+    "q": "Tại sao một đồ thị kém hiệu quả có thể gây ra vấn đề trong kiểm toán?",
+    "A": "Kiểm toán viên bỏ sót các vấn đề quan trọng cần điều tra",
+    "B": "Dẫn đến sự tập trung không cần thiết vào những yếu tố không quan trọng",
+    "C": "Làm ảnh hưởng đến chất lượng đánh giá kiểm toán",
+    "D": "Cả ba đáp án trên đều đúng",
+    "ans": "D",
+    "expl": "Trình bày trực quan sai lệch có thể khiến KTV đánh giá sai rủi ro, bỏ sót gian lận/sai sót trọng yếu hoặc lãng phí thời gian vào các khu vực không rủi ro."
+  },
+  {
+    "q": "Yếu tố nào sau đây ảnh hưởng đến độ tin cậy của dữ liệu trong kiểm toán?",
+    "A": "Nguồn gốc của dữ liệu",
+    "B": "Phương pháp thu thập và kiểm soát nội bộ",
+    "C": "Tính nhất quán và đầy đủ của dữ liệu",
+    "D": "Tất cả các yếu tố trên",
+    "ans": "D",
+    "expl": "Theo ISA 500, độ tin cậy của bằng chứng/dữ liệu kiểm toán phụ thuộc vào nguồn gốc (nội bộ/bên ngoài), quy trình kiểm soát khi lập dữ liệu, cũng như tính chính xác và đầy đủ của nó."
+  },
+  {
+    "q": "Khi sử dụng công nghệ phân tích dữ liệu, kiểm toán viên cần chú trọng đến điều gì nhất?",
+    "A": "Tính bảo mật và kiểm soát dữ liệu",
+    "B": "Tốc độ xử lý dữ liệu",
+    "C": "Khả năng trình bày báo cáo trực quan",
+    "D": "Việc tự động hóa toàn bộ quy trình kiểm toán",
+    "ans": "A",
+    "expl": "Tuân thủ ISA 220 và quy định pháp lý, tính bảo mật và kiểm soát quyền truy cập dữ liệu khách hàng là ưu tiên hàng đầu khi trích xuất và xử lý dữ liệu kiểm toán."
+  },
+  {
+    "q": "Dữ liệu được coi là đủ tin cậy khi đảm bảo điều kiện nào sau đây?",
+    "A": "Chính xác, đầy đủ, chi tiết và phù hợp với mục đích kiểm toán",
+    "B": "Có nguồn gốc từ đơn vị được kiểm toán",
+    "C": "Được xác nhận bởi kiểm toán viên nội bộ",
+    "D": "Được thu thập từ hệ thống công nghệ thông tin của đơn vị",
+    "ans": "A",
+    "expl": "Dữ liệu kiểm toán chất lượng phải đáp ứng các tiêu chuẩn: Tính chính xác (Accuracy), Tính đầy đủ (Completeness) và Tính phù hợp (Relevance) với mục tiêu thủ tục kiểm toán."
+  },
+  {
+    "q": "Yếu tố nào có thể làm giảm độ tin cậy của dữ liệu từ nguồn bên ngoài?",
+    "A": "Nguồn cung cấp dữ liệu thiếu chuyên môn",
+    "B": "Dữ liệu được thu thập từ báo cáo tài chính",
+    "C": "Hệ thống công nghệ thông tin của đơn vị có kiểm soát chặt chẽ",
+    "D": "Dữ liệu được xác nhận bởi đơn vị được kiểm toán",
+    "ans": "A",
+    "expl": "Dữ liệu từ bên thứ ba nếu được cung cấp bởi tổ chức thiếu độc lập, thiếu năng lực chuyên môn hoặc quy trình thu thập không rõ ràng sẽ có độ tin cậy thấp."
+  },
+  {
+    "q": "Chuẩn mực kiểm toán nào quy định về tính phù hợp và độ tin cậy của bằng chứng kiểm toán?",
+    "A": "ISA 220",
+    "B": "ISA 300",
+    "C": "ISA 500",
+    "D": "ISA 520",
+    "ans": "C",
+    "expl": "ISA 500 (Audit Evidence) đưa ra các yêu cầu và hướng dẫn về tính thích hợp (Appropriateness - bao gồm tính phù hợp và độ tin cậy) của bằng chứng kiểm toán."
+  },
+  {
+    "q": "Để kiểm tra tính đầy đủ của dữ liệu doanh thu, KTV nên đối chiếu dữ liệu doanh thu với:",
+    "A": "Danh sách khách hàng",
+    "B": "Sổ nhật ký chi tiền",
+    "C": "Dữ liệu đơn hàng/phiếu xuất kho từ ERP",
+    "D": "Báo cáo nợ phải trả",
+    "ans": "C",
+    "expl": "Kiểm tra tính đầy đủ của doanh thu đòi hỏi đối chiếu từ chứng từ giao hàng/xuất kho ban đầu lên sổ doanh thu để đảm bảo không có hàng xuất bán nào bị bỏ sót ghi nhận."
+  },
+  {
+    "q": "Khi thu thập dữ liệu từ hệ thống ERP của khách hàng, KTV cần xác minh điều gì trước tiên?",
+    "A": "Hệ thống đã được nâng cấp bản quyền chưa",
+    "B": "Quyền truy cập và tính toàn vẹn của dữ liệu trích xuất",
+    "C": "Tốc độ mạng internet của khách hàng",
+    "D": "Số lượng nhân viên phòng kế toán",
+    "ans": "B",
+    "expl": "Trước khi phân tích, KTV phải xác nhận dữ liệu trích xuất từ ERP không bị can thiệp/chỉnh sửa thủ công và có kiểm soát quyền truy cập hệ thống đáng tin cậy."
+  },
+  {
+    "q": "Theo ISA 300, phân tích dữ liệu cần được thực hiện ở giai đoạn nào?",
+    "A": "Chỉ ở giai đoạn lập kế hoạch kiểm toán",
+    "B": "Chỉ ở giai đoạn thực hiện thủ tục cơ bản",
+    "C": "Trong suốt quá trình kiểm toán (lập kế hoạch, thực hiện và hoàn thành)",
+    "D": "Chỉ khi phát hiện có gian lận xảy ra",
+    "ans": "C",
+    "expl": "ADA được áp dụng linh hoạt trong tất cả các giai đoạn: đánh giá rủi ro (lập kế hoạch), thử nghiệm kiểm soát, thủ tục phân tích cơ bản và đánh giá tổng thể khi hoàn thành."
+  },
+  {
+    "q": "Việc trích xuất dữ liệu không đầy đủ (thiếu giao dịch) sẽ dẫn đến rủi ro gì?",
+    "A": "Rủi ro rò rỉ thông tin",
+    "B": "Rủi ro đưa ra kết luận kiểm toán sai lệch do mẫu dữ liệu bị bóp méo",
+    "C": "Rủi ro vi phạm bản quyền phần mềm",
+    "D": "Không ảnh hưởng vì KTV chỉ phân tích xu hướng",
+    "ans": "B",
+    "expl": "Dữ liệu thiếu tính đầy đủ (Incompleteness) làm sai lệch kết quả tính toán chỉ số, bỏ sót ngoại lệ rủi ro và dẫn đến kết luận kiểm toán thiếu chính xác."
+  },
+  {
+    "q": "Chuẩn mực ISA 520 tập trung vào nội dung nào trong kiểm toán?",
+    "A": "Kiểm soát chất lượng hợp đồng kiểm toán",
+    "B": "Thủ tục phân tích (Analytical Procedures)",
+    "C": "Lập kế hoạch kiểm toán báo cáo tài chính",
+    "D": "Xác nhận từ bên ngoài",
+    "ans": "B",
+    "expl": "ISA 520 đưa ra các chuẩn mực hướng dẫn kiểm toán viên khi sử dụng các Thủ tục phân tích (Analytical Procedures) làm thử nghiệm cơ bản hoặc đánh giá tổng thể."
+  },
+  {
+    "q": "Khi nào dữ liệu được coi là có tính phù hợp (Relevance)?",
+    "A": "Khi nó có kích thước tệp lớn",
+    "B": "Khi nó có liên quan trực tiếp đến mục tiêu kiểm toán và cơ sở dẫn liệu cần kiểm tra",
+    "C": "Khi nó được cung cấp bởi Giám đốc tài chính",
+    "D": "Khi nó chứa thông tin tài chính của 5 năm trước",
+    "ans": "B",
+    "expl": "Tính phù hợp đề cập đến mối quan hệ logic giữa thông tin dữ liệu thu thập được với mục tiêu thủ tục kiểm toán và cơ sở dẫn liệu (Assertion) đang được xác minh."
+  },
+  {
+    "q": "Mối quan hệ giữa kiểm toán viên và chuyên gia dữ liệu quan trọng vì lý do gì?",
+    "A": "Chuyên gia dữ liệu giúp kiểm toán viên hiểu cách xử lý và phân tích dữ liệu",
+    "B": "Chuyên gia dữ liệu có thể đưa ra kết luận kiểm toán thay cho kiểm toán viên",
+    "C": "Kiểm toán viên không cần hiểu sâu về dữ liệu nếu có chuyên gia hỗ trợ",
+    "D": "Chuyên gia dữ liệu có thể quyết định độ tin cậy của bằng chứng kiểm toán",
+    "ans": "A",
+    "expl": "Chuyên gia IT/Data hỗ trợ kỹ thuật xử lý và cấu trúc dữ liệu phức tạp, nhưng KTV vẫn giữ trách nhiệm định hướng mục tiêu kiểm toán và đưa ra kết luận chuyên môn."
+  },
+  {
+    "q": "Bảo mật dữ liệu trong phân tích kiểm toán giúp ngăn chặn điều gì?",
+    "A": "Rủi ro rò rỉ thông tin tài chính quan trọng",
+    "B": "Gian lận tài chính trong nội bộ đơn vị",
+    "C": "Việc kiểm toán viên truy cập dữ liệu sai",
+    "D": "Mọi rủi ro trong quy trình kiểm toán",
+    "ans": "A",
+    "expl": "Bảo mật dữ liệu tuân thủ chuẩn mực đạo đức nghề nghiệp (ISA 220), bảo vệ dữ liệu nhạy cảm của khách hàng khỏi bị rò rỉ hoặc truy cập trái phép."
+  },
+  {
+    "q": "Lập hồ sơ kiểm toán có vai trò gì trong phân tích dữ liệu?",
+    "A": "Đảm bảo tính minh bạch và tính nhất quán trong quá trình kiểm toán",
+    "B": "Giúp kiểm toán viên lưu trữ mọi dữ liệu của đơn vị",
+    "C": "Chứng minh rằng kiểm toán viên đã sử dụng công nghệ",
+    "D": "Loại bỏ nhu cầu đánh giá lại dữ liệu",
+    "ans": "A",
+    "expl": "Hồ sơ kiểm toán ghi lại quy trình ADA (nguồn dữ liệu, thuật toán, tham số, kết quả) để KTV khác hoặc người kiểm soát chất lượng có thể thực hiện lại và kiểm tra tính minh bạch."
+  },
+  {
+    "q": "Khi nào kiểm toán viên cần điều chỉnh quy trình phân tích dữ liệu?",
+    "A": "Khi dữ liệu đầu vào không đáp ứng yêu cầu về độ tin cậy",
+    "B": "Khi dữ liệu có nguồn từ bên thứ ba",
+    "C": "Khi kiểm toán viên đã hoàn thành phân tích",
+    "D": "Khi dữ liệu có tính bảo mật cao",
+    "ans": "A",
+    "expl": "Nếu làm sạch và kiểm tra dữ liệu đầu vào phát hiện dữ liệu thiếu tin cậy hoặc không nhất quán, KTV phải điều chỉnh lại thiết kế phân tích hoặc thu thập thêm bằng chứng bổ sung."
+  },
+  {
+    "q": "Một khoản mục có thể được coi là dị biệt (Outlier) trong phân tích dữ liệu khi:",
+    "A": "Nó có giá trị bằng trung bình cộng của tập dữ liệu",
+    "B": "Nó có sự chênh lệch lớn so với phần còn lại của dữ liệu",
+    "C": "Nó được ghi nhận theo đúng quy trình kế toán",
+    "D": "Nó xuất hiện nhiều lần trong cơ sở dữ liệu",
+    "ans": "B",
+    "expl": "Giá trị dị biệt/ngoại lệ là quan sát có khoảng cách xa bất thường so với phân bố chung của tập dữ liệu tổng thể."
+  },
+  {
+    "q": "Phân tích hồi quy trong kiểm toán giúp kiểm toán viên:",
+    "A": "Xác định mối quan hệ giữa các biến tài chính",
+    "B": "Xác minh từng hóa đơn bán hàng",
+    "C": "Xây dựng hệ thống kiểm toán nội bộ",
+    "D": "Lập báo cáo tài chính hàng năm",
+    "ans": "A",
+    "expl": "Phân tích hồi quy (Regression Analysis) xây dựng mô hình toán học đánh giá mối quan hệ giữa biến phụ thuộc (như doanh thu) và các biến độc lập (như chi phí quảng cáo, giá vốn)."
+  },
+  {
+    "q": "Phân tích xu hướng có thể áp dụng cho:",
+    "A": "Chỉ tài khoản doanh thu",
+    "B": "Chỉ tài khoản chi phí",
+    "C": "Mọi loại tài khoản trong báo cáo tài chính",
+    "D": "Chỉ các tài khoản tài sản",
+    "ans": "C",
+    "expl": "Phân tích xu hướng (Trend Analysis) so sánh số liệu qua các chu kỳ thời gian khác nhau, áp dụng linh hoạt cho mọi tài khoản tài sản, nợ phải trả, vốn chủ sở hữu, doanh thu và chi phí."
+  },
+  {
+    "q": "Trong kiểm toán, kiểm tra ngoại lệ (Exception Testing) nhằm mục đích:",
+    "A": "Xác định các giao dịch bất thường hoặc vi phạm quy trình kiểm soát nội bộ",
+    "B": "Loại bỏ các giao dịch nhỏ không quan trọng",
+    "C": "Tính toán doanh thu hàng năm của doanh nghiệp",
+    "D": "Phát hiện tất cả sai sót trọng yếu",
+    "ans": "A",
+    "expl": "Kiểm tra ngoại lệ thiết lập các quy tắc (ràng buộc) để tự động quét toàn bộ dữ liệu và lọc ra các bút toán vi phạm chính sách hoặc ngưỡng rủi ro."
+  },
+  {
+    "q": "Biểu đồ hình hộp (Box Plot) được sử dụng trong kiểm toán để:",
+    "A": "Hiển thị biến động giá chứng khoán",
+    "B": "Trực quan hóa sự phân bố dữ liệu và phát hiện giá trị ngoại lệ",
+    "C": "Xây dựng mô hình kinh tế vĩ mô",
+    "D": "Lập kế hoạch ngân sách doanh nghiệp",
+    "ans": "B",
+    "expl": "Box Plot thể hiện các giá trị Tứ phân vị (Q1, Q2/Median, Q3) và khoảng tứ phân vị (IQR), giúp nhận diện trực quan các điểm dữ liệu nằm ngoài hàng rào (ngoại lệ)."
+  },
+  {
+    "q": "Trong phân tích dữ liệu, nếu một giao dịch có giá trị vượt quá ba lần độ lệch chuẩn (Mean ± 3*StdDev), nó có thể được coi là:",
+    "A": "Giao dịch tiêu chuẩn",
+    "B": "Giao dịch bình thường",
+    "C": "Giao dịch ngoại lệ",
+    "D": "Giao dịch hợp lệ",
+    "ans": "C",
+    "expl": "Quy tắc 3-sigma trong thống kê coi các điểm dữ liệu nằm ngoài khoảng [Mean - 3*StdDev, Mean + 3*StdDev] là các giá trị ngoại lệ (Outliers) cần điều tra."
+  },
+  {
+    "q": "Kỹ thuật phân nhóm (Sub-population / Stratification) trong kiểm toán giúp:",
+    "A": "Chia tổng thể lớn thành các nhóm nhỏ có đặc điểm tương đồng để kiểm tra hiệu quả hơn",
+    "B": "Gộp tất cả dữ liệu lại thành một khối duy nhất",
+    "C": "Loại bỏ các giao dịch nhỏ",
+    "D": "Tự động sửa lỗi sai sót",
+    "ans": "A",
+    "expl": "Phân tầng/Phân nhóm tập thể giúp KTV tập trung thủ tục kiểm toán phù hợp cho từng phân đoạn dữ liệu có mức độ rủi ro hoặc quy mô khác nhau."
+  },
+  {
+    "q": "Giá trị nào có thể được sử dụng làm cơ sở để xác định một khoản mục dị biệt?",
+    "A": "Trung bình cộng",
+    "B": "Độ lệch chuẩn",
+    "C": "Cả A và B",
+    "D": "Không có tiêu chí nào",
+    "ans": "C",
+    "expl": "Xác định điểm dị biệt dựa trên khoảng khoảng cách từ giá trị trung bình cộng tính theo bội số của độ lệch chuẩn (ví dụ Z-score)."
+  },
+  {
+    "q": "Phương pháp phân tích dựa trên luật Benford (Benford's Law) trong kiểm toán thường dùng để:",
+    "A": "Phát hiện dấu hiệu gian lận hoặc thao túng số liệu",
+    "B": "Tính khấu hao tài sản cố định",
+    "C": "Tính tỷ suất lợi nhuận gộp",
+    "D": "Dự báo doanh thu năm sau",
+    "ans": "A",
+    "expl": "Định luật Benford phân tích tần suất xuất hiện của chữ số đầu tiên trong tập số liệu tự nhiên, giúp KTV phát hiện các con số nhân tạo do gian lận cố tình tạo ra."
+  },
+  {
+    "q": "Phân tách nhiệm vụ trong quy trình bán hàng giúp:",
+    "A": "Đảm bảo một nhân viên không có quyền thực hiện toàn bộ quy trình giao dịch",
+    "B": "Giảm số lượng nhân viên trong doanh nghiệp",
+    "C": "Tăng tốc độ xử lý đơn hàng",
+    "D": "Hạn chế các chi phí kiểm toán",
+    "ans": "A",
+    "expl": "Phân tách nhiệm vụ (Segregation of Duties) là kiểm soát nội bộ quan trọng ngăn ngừa gian lận bằng cách không cho một cá nhân kiểm soát toàn bộ chuỗi phê duyệt - ghi nhận - giữ tài sản."
+  },
+  {
+    "q": "Khi phát hiện sai sót trong dữ liệu kiểm toán, kiểm toán viên cần:",
+    "A": "Kết luận ngay rằng có sai sót trọng yếu",
+    "B": "Điều tra nguyên nhân trước khi kết luận",
+    "C": "Bỏ qua nếu sai sót nhỏ",
+    "D": "Điều chỉnh báo cáo tài chính ngay lập tức",
+    "ans": "B",
+    "expl": "KTV cần tìm hiểu bản chất và nguyên nhân của sai sót (lỗi hệ thống, nhập liệu thủ công hay gian lận) trước khi đánh giá tính trọng yếu và đưa ra kết luận."
+  },
+  {
+    "q": "Kiểm toán viên nên lập lại và tinh chỉnh phân tích dữ liệu khi:",
+    "A": "Có thêm thông tin mới",
+    "B": "Kết quả ban đầu chưa đủ rõ ràng",
+    "C": "Cả A và B",
+    "D": "Không cần thiết phải làm lại",
+    "ans": "C",
+    "expl": "Phân tích dữ liệu là quá trình lặp (Iterative process); KTV cần tinh chỉnh mô hình và tiêu chí lọc khi thu thập thêm thông tin hoặc khi kết quả ban đầu có nhiễu."
+  },
+  {
+    "q": "Khi kết quả phân tích dữ liệu không phát hiện sai sót trọng yếu, kiểm toán viên nên:",
+    "A": "Kết thúc kiểm toán ngay lập tức",
+    "B": "Tiếp tục thực hiện các thủ tục kiểm toán khác nếu cần thiết",
+    "C": "Giảm khối lượng công việc kiểm toán mà không cần xét đoán",
+    "D": "Không cần thực hiện thêm thủ tục nào",
+    "ans": "B",
+    "expl": "ADA cung cấp bằng chứng hỗ trợ; KTV vẫn cần kết hợp với các thủ tục thử nghiệm cơ bản khác để đạt được độ đảm bảo hợp lý theo yêu cầu của chuẩn mực."
+  },
+  {
+    "q": "Trong kiểm toán, thử nghiệm kiểm soát (Test of Controls) bằng ADA giúp:",
+    "A": "Kiểm tra tính liên tục và hiệu lực vận hành của các kiểm soát tự động trên hệ thống",
+    "B": "Xác minh số dư tiền mặt tại quỹ",
+    "C": "Tính chính xác của phép tính tiền lương",
+    "D": "Đánh giá giá trị thị trường của tài sản",
+    "ans": "A",
+    "expl": "ADA cho phép kiểm tra 100% các giao dịch chạy qua hệ thống để đánh giá liệu các kiểm soát tự động (ví dụ: kiểm tra hạn mức tín dụng, phê duyệt giá) có hoạt động liên tục không."
+  },
+  {
+    "q": "Phân tích tương quan (Correlation Analysis) giữa chi phí bán hàng và doanh thu giúp KTV:",
+    "A": "Đánh giá mức độ biến động đồng hướng hợp lý giữa hai chỉ số",
+    "B": "Tính chính xác số thuế phải nộp",
+    "C": "Phát hiện lỗi chính tả trong hợp đồng",
+    "D": "Xóa các giao dịch trùng lặp",
+    "ans": "A",
+    "expl": "Phân tích tương quan kiểm tra xem chi phí biến đổi có tăng giảm phù hợp tương ứng với quy mô doanh thu hay không, từ đó phát hiện các khoản chi phí hoặc doanh thu ảo."
+  },
+  {
+    "q": "Trong kiểm toán chu trình bán hàng, rủi ro nào có thể dẫn đến ghi nhận doanh thu không đúng kỳ?",
+    "A": "Hàng chưa giao nhưng đã ghi nhận doanh thu",
+    "B": "Doanh thu từ khách hàng chưa thanh toán bị bỏ sót",
+    "C": "Doanh thu ghi nhận thấp hơn thực tế",
+    "D": "Giá vốn hàng bán bị ghi nhận sai",
+    "ans": "A",
+    "expl": "Ghi nhận doanh thu trước khi chuyển giao rủi ro và quyền sở hữu hàng hóa (hàng chưa xuất kho/giao khách) là rủi ro khai khống doanh thu sai kỳ phổ biến."
+  },
+  {
+    "q": "Trong phân tích dữ liệu kiểm toán chu trình bán hàng, phương pháp nào thường được áp dụng để phát hiện gian lận?",
+    "A": "Đối chiếu doanh thu với phiếu xuất kho",
+    "B": "Kiểm tra ngoại lệ",
+    "C": "Phân tích doanh số theo nhân viên bán hàng",
+    "D": "Cả ba đáp án trên",
+    "ans": "D",
+    "expl": "KTV kết hợp kiểm tra đối chiếu dữ liệu logic, lọc ngoại lệ rủi ro và phân tích phân đoạn doanh số theo nhân viên/khách hàng để phát hiện gian lận bán hàng."
+  },
+  {
+    "q": "Để phát hiện gian lận trong thanh toán nhà cung cấp, kiểm toán viên có thể sử dụng kỹ thuật nào?",
+    "A": "So sánh danh sách nhà cung cấp với danh sách nhân viên",
+    "B": "Kiểm tra hóa đơn trùng lặp",
+    "C": "Phân tích xu hướng thanh toán bất thường",
+    "D": "Cả ba đáp án trên",
+    "ans": "D",
+    "expl": "So sánh trùng khớp địa chỉ/STK giữa nhân viên và NCC giúp phát hiện nhà cung cấp ma; kiểm tra trùng hóa đơn và phân tích xu hướng giúp phát hiện thanh toán gian lận."
+  },
+  {
+    "q": "Khi kiểm toán các khoản phải trả, việc kiểm tra hóa đơn bị thiếu trong chuỗi số chu kỳ giúp đảm bảo điều gì?",
+    "A": "Tất cả các hóa đơn đã được ghi nhận đầy đủ (Tính đầy đủ)",
+    "B": "Không có khoản chi vượt ngân sách",
+    "C": "Tài sản cố định được ghi nhận chính xác",
+    "D": "Hóa đơn chỉ được thanh toán khi có xác nhận của khách hàng",
+    "ans": "A",
+    "expl": "Kiểm tra khoảng trống (Gap detection) trong chuỗi số chứng từ giúp KTV phát hiện các hóa đơn bị bỏ sót hoặc cố tình không ghi nhận vào sổ sách."
+  },
+  {
+    "q": "Trong kiểm toán lương, 'nhân viên ma' có thể được phát hiện bằng cách:",
+    "A": "So sánh danh sách nhân viên với danh sách trả lương",
+    "B": "Kiểm tra tài khoản ngân hàng trùng lặp giữa các nhân viên",
+    "C": "Xác minh dữ liệu nhân sự với phòng ban",
+    "D": "Cả ba đáp án trên",
+    "ans": "D",
+    "expl": "KTV quét dữ liệu tìm nhân viên có tên trên bảng lương nhưng không có hồ sơ nhân sự, hoặc nhiều nhân viên nhận lương vào cùng một tài khoản ngân hàng."
+  },
+  {
+    "q": "Kiểm toán viên cần kiểm tra gì khi phân tích các khoản đầu tư tài chính?",
+    "A": "Giá trị thực tế của khoản đầu tư so với giá trị ghi sổ",
+    "B": "Tính hợp lệ của lãi suất ghi nhận",
+    "C": "Rủi ro giảm giá chứng khoán để trích lập dự phòng",
+    "D": "Tất cả các đáp án trên",
+    "ans": "D",
+    "expl": "Phân tích dữ liệu đầu tư cần kiểm tra tính hiện hữu, giá trị ghi sổ so với giá thị trường và tính đầy đủ của doanh thu tài chính (lãi/cổ tức)."
+  },
+  {
+    "q": "Phân tích ngoại lệ trong kiểm toán khoản mục thu tiền mặt giúp phát hiện:",
+    "A": "Các khoản thu tiền phát sinh vào ngày nghỉ hoặc ngoài giờ làm việc",
+    "B": "Các khoản thu tiền vượt hạn mức quy định",
+    "C": "Các khoản thu tiền không có mã khách hàng hợp lệ",
+    "D": "Tất cả các đáp án trên",
+    "ans": "D",
+    "expl": "Lọc dữ liệu theo thời gian bất thường và hạn mức giúp KTV phát hiện rủi ro chiếm dụng tiền mặt hoặc ghi nhận thu tiền ảo."
+  },
+  {
+    "q": "Việc kiểm tra trùng lặp mã số thuế hoặc tên nhà cung cấp trong cơ sở dữ liệu nhằm:",
+    "A": "Phát hiện nhà cung cấp bị ghi nhận nhiều lần hoặc hồ sơ trùng lập",
+    "B": "Tăng chi phí mua hàng",
+    "C": "Công ty mở rộng hợp tác với nhà cung cấp",
+    "D": "Hệ thống kế toán tự động thay đổi cách ghi nhận giao dịch",
+    "ans": "A",
+    "expl": "Phát hiện nhà cung cấp trùng lặp giúp loại bỏ rủi ro thanh toán hai lần cho cùng một nghĩa vụ nợ hoặc quản lý dữ liệu danh mục kém."
+  },
+  {
+    "q": "Trong kiểm toán hàng tồn kho, nếu hàng tồn kho tăng mạnh nhưng doanh thu không tăng tương ứng, điều này có thể là dấu hiệu của:",
+    "A": "Hàng tồn kho bị chậm luân chuyển, lỗi thời hoặc ghi nhận khống",
+    "B": "Doanh nghiệp đang tích trữ nguyên vật liệu cho mùa cao điểm",
+    "C": "Chiến lược kinh doanh mới của doanh nghiệp",
+    "D": "Công ty thay đổi chính sách ghi nhận hàng tồn kho",
+    "ans": "A",
+    "expl": "Tồn kho tăng nhưng doanh thu đi ngang là chỉ báo rủi ro ứ đọng hàng suy giảm giá trị, cần trích lập dự phòng giảm giá hàng tồn kho (NRV)."
+  },
+  {
+    "q": "Mục tiêu chính của phân tích dữ liệu trong kiểm toán chu trình bán hàng và thu tiền là gì?",
+    "A": "Đánh giá rủi ro, đánh giá hiệu quả của kiểm soát nội bộ và phát hiện các sai sót trọng yếu",
+    "B": "Chỉ đánh giá hiệu quả của kiểm soát nội bộ",
+    "C": "Chỉ phát hiện các sai sót trọng yếu",
+    "D": "Chỉ đánh giá rủi ro",
+    "ans": "A",
+    "expl": "ADA trong chu trình bán hàng giúp đạt cả 3 mục tiêu: nhận diện khu vực rủi ro cao, kiểm tra kiểm soát tự động và xác minh tính chính xác của số dư."
+  },
+  {
+    "q": "Hoạt động nào sau đây KHÔNG thuộc phân tích dữ liệu trong kiểm toán các giao dịch bán hàng và thu tiền?",
+    "A": "Phân tích bán hàng và lợi nhuận",
+    "B": "Kiểm tra ngoại lệ",
+    "C": "Kiểm tra khoảng trống và trùng lặp",
+    "D": "Phân tích chi phí sản xuất",
+    "ans": "D",
+    "expl": "Phân tích chi phí sản xuất thuộc chu trình tính giá thành và quản lý hàng tồn kho/chi phí, không nằm trong chu trình bán hàng - thu tiền."
+  },
+  {
+    "q": "Phương pháp phân tầng (Stratification) được sử dụng để làm gì trong kiểm toán nợ phải thu khách hàng?",
+    "A": "Xác định các khoản phải thu quá hạn",
+    "B": "Phân nhóm khách hàng theo dải giá trị dư nợ",
+    "C": "Kiểm tra các khoản thanh toán một phần",
+    "D": "Xác định các tài khoản không có hoạt động gần đây",
+    "ans": "B",
+    "expl": "Phân tầng nợ phải thu theo quy mô giá trị dư nợ giúp KTV áp dụng các thủ tục xác nhận gửi thư gửi mẫu đối với nhóm có dư nợ lớn nhất."
+  },
+  {
+    "q": "Mục tiêu chính của phân tích dữ liệu trong kiểm toán chu trình mua hàng và thanh toán là gì?",
+    "A": "Đánh giá rủi ro, đánh giá hiệu quả của kiểm soát nội bộ và phát hiện các sai sót trọng yếu",
+    "B": "Chỉ đánh giá hiệu quả của kiểm soát nội bộ",
+    "C": "Chỉ phát hiện các sai sót trọng yếu",
+    "D": "Chỉ đánh giá rủi ro",
+    "ans": "A",
+    "expl": "ADA trong mua hàng thanh toán hỗ trợ toàn diện việc đánh giá rủi ro khai thiếu nợ phải trả, kiểm tra phê duyệt đơn mua và phát hiện gian lận thanh toán."
+  },
+  {
+    "q": "Mục đích của việc kiểm tra trùng lặp trong kiểm toán tài sản cố định là gì?",
+    "A": "Đảm bảo tài sản cố định không bị ghi nhận hai lần trên sổ kế toán",
+    "B": "Tính chi phí khấu hao nhanh hơn",
+    "C": "Xác định tuổi thọ của tài sản",
+    "D": "Kiểm tra tính hiện hữu của tài sản nhà xưởng",
+    "ans": "A",
+    "expl": "Kiểm tra trùng lặp mã tài sản hoặc số khung/số máy giúp KTV phát hiện rủi ro khai khống tài sản cố định do ghi nhận trùng."
+  },
+  {
+    "q": "Phân tích tuổi nợ (Aging analysis) trong kiểm toán nợ phải thu nhằm:",
+    "A": "Đánh giá tính hợp lý của khoản dự phòng nợ phải thu khó đòi",
+    "B": "Tính tổng doanh số bán hàng trong năm",
+    "C": "Xác định giá vốn hàng bán",
+    "D": "Kiểm tra chi phí hoa hồng bán hàng",
+    "ans": "A",
+    "expl": "Bảng phân tích tuổi nợ phân loại công nợ theo số ngày quá hạn, cung cấp bằng chứng đánh giá rủi ro mất vốn và tính toán mức trích lập dự phòng phải thu khó đòi."
+  },
+  {
+    "q": "Kỹ thuật kiểm tra khoảng trống (Gap testing) trong số séc/phiếu chi tiền giúp KTV phát hiện:",
+    "A": "Các chi phiếu bị bỏ sót không ghi nhận vào sổ tiền mặt",
+    "B": "Số dư tiền gửi ngân hàng",
+    "C": "Lãi suất tiền gửi",
+    "D": "Tên người nhận tiền",
+    "ans": "A",
+    "expl": "Giúp KTV nhận diện các số phiếu chi hoặc séc bị mất/rút khỏi chuỗi số liên tục mà không qua phê duyệt hoặc không được đưa vào sổ kế toán."
+  },
+  {
+    "q": "Trong kiểm toán tài sản cố định, việc so sánh danh mục TSCĐ với chi phí sửa chữa bảo dưỡng giúp KTV kiểm tra cơ sở dẫn liệu nào?",
+    "A": "Phân loại (Classification - vốn hóa hay ghi nhận chi phí)",
+    "B": "Tính hiện hữu",
+    "C": "Quyền và nghĩa vụ",
+    "D": "Tính đầy đủ",
+    "ans": "A",
+    "expl": "So sánh giúp phát hiện việc vốn hóa sai các chi phí sửa chữa thường xuyên vào TSCĐ hoặc ngược lại hạch toán chi phí nâng cấp lớn vào chi phí trong kỳ."
+  },
+  {
+    "q": "Chức năng Pivot Table trong Excel cho phép kiểm toán viên làm gì?",
+    "A": "Tổng hợp, phân nhóm và xoay dữ liệu theo nhiều chiều khác nhau",
+    "B": "Tự động gửi email cho khách hàng",
+    "C": "Chỉnh sửa mã nguồn của phần mềm kế toán",
+    "D": "Bảo mật tệp dữ liệu bằng mật khẩu mạnh",
+    "ans": "A",
+    "expl": "Pivot Table là công cụ phân tích dữ liệu đa chiều mạnh mẽ trong Excel hỗ trợ KTV tổng hợp và tóm tắt nhanh tập dữ liệu lớn."
+  },
+  {
+    "q": "Hàm VLOOKUP / XLOOKUP trong Excel thường được KTV sử dụng để:",
+    "A": "Đối chiếu và tra cứu dữ liệu giữa hai bảng dữ liệu dựa trên mã liên kết",
+    "B": "Vẽ biểu đồ phân tán ngoại lệ",
+    "C": "Tính độ lệch chuẩn của tổng thể",
+    "D": "Tạo báo cáo kiểm toán dạng file PDF",
+    "ans": "A",
+    "expl": "Các hàm tra cứu VLOOKUP/XLOOKUP giúp KTV kết nối dữ liệu từ hai bảng (ví dụ: đối chiếu bảng giá với bảng hóa đơn bán hàng)."
+  },
+  {
+    "q": "Công cụ nào sau đây có khả năng trực quan hóa dữ liệu mạnh mẽ nhất?",
+    "A": "Excel",
+    "B": "ACL Analytics",
+    "C": "Tableau",
+    "D": "IDEA",
+    "ans": "C",
+    "expl": "Tableau là phần mềm hàng đầu thế giới về trực quan hóa dữ liệu (Data Visualization), hỗ trợ tạo các dashboard phân tích tương tác chuyên sâu."
+  },
+  {
+    "q": "Nếu giá trị của một giao dịch nằm ngoài khoảng Mean ± 3*Standard Deviation, ta có thể kết luận rằng giao dịch đó là gì?",
+    "A": "Giao dịch hợp lệ",
+    "B": "Giao dịch ngoại lệ",
+    "C": "Giao dịch có lợi nhuận cao",
+    "D": "Không thể xác định",
+    "ans": "B",
+    "expl": "Giá trị vượt quá 3 lần độ lệch chuẩn so với giá trị trung bình là tiêu chuẩn thống kê phổ biến để gắn nhãn điểm dữ liệu ngoại lệ (Outlier)."
+  },
+  {
+    "q": "Thư viện Pandas trong Python chủ yếu được sử dụng để làm gì trong kiểm toán?",
+    "A": "Vẽ biểu đồ dữ liệu kiểm toán",
+    "B": "Xử lý, làm sạch và phân tích dữ liệu dạng bảng (DataFrame)",
+    "C": "Lập trình giao diện phần mềm kiểm toán",
+    "D": "Tạo báo cáo kiểm toán tự động",
+    "ans": "B",
+    "expl": "Pandas cung cấp cấu trúc dữ liệu DataFrame mạnh mẽ giúp trích xuất, lọc, biến đổi và phân tích các tập dữ liệu kế toán lớn trong Python."
+  },
+  {
+    "q": "Nếu một công ty có doanh thu tăng đột biến vào một tháng nhất định, kiểm toán viên có thể sử dụng biểu đồ nào để phát hiện điều này?",
+    "A": "Pie Chart",
+    "B": "Line Chart (Biểu đồ đường)",
+    "C": "Radar Chart",
+    "D": "Scatter Plot",
+    "ans": "B",
+    "expl": "Line Chart là biểu đồ tối ưu nhất để theo dõi sự thay đổi của dữ liệu liên tục theo chuỗi thời gian (các tháng trong năm)."
+  },
+  {
+    "q": "Để kiểm tra xem tổng doanh thu có được tính đúng bằng Số lượng * Đơn giá hay không, KTV có thể sử dụng công thức nào trong Excel?",
+    "A": "=IF(A2*B2=C2, \"Hợp lệ\", \"Sai lệch\")",
+    "B": "=COUNTIF(A:A, C2)",
+    "C": "=SUM(A2:A10)",
+    "D": "=AVERAGE(A:A)",
+    "ans": "A",
+    "expl": "Hàm IF kiểm tra điều kiện tích số lượng * đơn giá so với doanh thu ghi nhận, phát hiện các dòng dữ liệu bị tính toán sai."
+  },
+  {
+    "q": "Tính năng nào trong Tableau cho phép liên kết và lọc tương tác giữa các biểu đồ trong dashboard?",
+    "A": "Filters",
+    "B": "Parameters",
+    "C": "Actions",
+    "D": "Calculated Fields",
+    "ans": "C",
+    "expl": "Dashboard Actions trong Tableau cho phép người dùng nhấp vào một điểm dữ liệu trên biểu đồ này để tự động lọc dữ liệu trên các biểu đồ khác."
+  },
+  {
+    "q": "Chức năng 'Duplicate Key Detection' trong phần mềm IDEA / ACL dùng để làm gì?",
+    "A": "Tính tổng số tiền",
+    "B": "Phát hiện các giao dịch hoặc chứng từ trùng lặp",
+    "C": "Tạo biểu đồ cột",
+    "D": "Lọc giá trị ngoại lệ",
+    "ans": "B",
+    "expl": "Duplicate Key Detection là tính năng chuyên dụng trong các phần mềm kiểm toán chuyên ngành để tìm các bản ghi trùng lặp mã số/khóa chính."
+  },
+  {
+    "q": "ACL Analytics có thể nhập dữ liệu từ nguồn nào sau đây?",
+    "A": "Chỉ từ Excel",
+    "B": "Excel, CSV, cơ sở dữ liệu SQL, ERP",
+    "C": "Chỉ từ CSV",
+    "D": "Chỉ từ Web",
+    "ans": "B",
+    "expl": "ACL Analytics hỗ trợ kết nối và làm việc với đa dạng định dạng dữ liệu từ tệp phẳng, bảng tính đến cơ sở dữ liệu doanh nghiệp lớn."
+  },
+  {
+    "q": "Hàm nào trong Excel được sử dụng để tính giá trị trung bình của một tập dữ liệu?",
+    "A": "SUM",
+    "B": "AVERAGE",
+    "C": "MEDIAN",
+    "D": "MODE",
+    "ans": "B",
+    "expl": "Hàm AVERAGE tính trung bình cộng số học của các ô chứa giá trị số trong dải dữ liệu."
+  },
+  {
+    "q": "Công cụ Power Query trong Excel giúp KTV thực hiện quy trình nào?",
+    "A": "ETL - Extract, Transform, Load (Trích xuất, Biến đổi, Nạp dữ liệu)",
+    "B": "Soạn thảo văn bản hợp đồng",
+    "C": "Gửi thư xác nhận ngân hàng",
+    "D": "Diệt virus máy tính",
+    "ans": "A",
+    "expl": "Power Query là công cụ ETL tích hợp sẵn trong Excel giúp kết nối, làm sạch, biến đổi và tự động hóa quy trình chuẩn hóa dữ liệu đầu vào."
+  },
+  {
+    "q": "Trong phân tích dữ liệu kiểm toán, biểu đồ Scatter Plot (Sơ đồ phân tán) thích hợp nhất để:",
+    "A": "Xem xét mối quan hệ/tương quan giữa hai biến số liên tục",
+    "B": "Thể hiện tỷ lệ phần trăm các khoản mục",
+    "C": "Hiển thị quy trình phê duyệt",
+    "D": "Sắp xếp danh sách khách hàng",
+    "ans": "A",
+    "expl": "Scatter Plot hiển thị các cặp giá trị (X, Y) dưới dạng điểm, giúp KTV dễ dàng nhận biết mô hình tương quan tuyến tính hoặc các điểm phân tán ngoại lệ."
+  },
+  {
+    "q": "Thư viện Matplotlib và Seaborn trong ngôn ngữ Python được dùng để làm gì?",
+    "A": "Trực quan hóa dữ liệu và vẽ các biểu đồ phân tích",
+    "B": "Tạo cơ sở dữ liệu SQL",
+    "C": "Mã hóa bảo mật tệp tin",
+    "D": "Tính toán chỉ số nợ",
+    "ans": "A",
+    "expl": "Matplotlib và Seaborn là hai thư viện mã nguồn mở hàng đầu trong sinh thái Python dùng để trực quan hóa dữ liệu thống kê."
+  },
+  {
+    "q": "Chức năng 'Classify' trong phần mềm ACL giúp KTV:",
+    "A": "Gộp và nhóm dữ liệu theo các danh mục để tính tổng theo phân loại",
+    "B": "Phát hiện hóa đơn bị thiếu",
+    "C": "Sửa định dạng ngày tháng",
+    "D": "Xuất báo cáo kiểm toán ra Word",
+    "ans": "A",
+    "expl": "Tính năng Classify trong ACL chia tập dữ liệu thành các lớp dựa trên giá trị của một trường ký tự và tính tổng giá trị tài chính tương ứng."
+  },
+  {
+    "q": "Kỹ thuật 'Data Cleansing' (Làm sạch dữ liệu) bao gồm công việc nào?",
+    "A": "Xử lý ô trống, xóa dòng trùng lặp, chuẩn hóa định dạng ngày tháng và kiểu dữ liệu",
+    "B": "Xóa bỏ các giao dịch có giá trị lớn",
+    "C": "Chỉnh sửa số liệu kế toán cho khớp báo cáo",
+    "D": "Thay đổi chính sách kế toán của doanh nghiệp",
+    "ans": "A",
+    "expl": "Data Cleansing là bước chuẩn bị quan trọng nhằm loại bỏ các lỗi định dạng, ô dữ liệu thiếu hoặc trùng lặp để đảm bảo tính chuẩn xác trước khi phân tích."
+  },
+  {
+    "q": "Ngôn ngữ SQL được sử dụng trong kiểm toán với mục đích chính là gì?",
+    "A": "Truy vấn, lọc và trích xuất dữ liệu từ các cơ sở dữ liệu quan hệ (RDBMS)",
+    "B": "Thiết kế giao diện website",
+    "C": "Soạn thảo hồ sơ kiểm toán",
+    "D": "Tạo slide thuyết trình",
+    "ans": "A",
+    "expl": "SQL (Structured Query Language) cho phép KTV viết lệnh trích xuất, nối bảng và lọc các tập dữ liệu khổng lồ trực tiếp từ hệ thống CSDL của khách hàng."
+  },
+  {
+    "q": "Hàm IF kết hợp với AND/OR trong Excel giúp KTV thực hiện thủ tục nào?",
+    "A": "Thiết lập các điều kiện phức tạp để kiểm tra ngoại lệ",
+    "B": "Tính trung bình độ lệch chuẩn",
+    "C": "Sắp xếp dữ liệu theo thứ tự bảng chữ cái",
+    "D": "Tự động đổi màu ô",
+    "ans": "A",
+    "expl": "Hàm logic IF(AND/OR) cho phép KTV đánh giá đồng thời nhiều tiêu chí rủi ro trên một dòng giao dịch để gắn nhãn nghi ngờ."
+  },
+  {
+    "q": "Trong Power BI, ngôn ngữ DAX (Data Analysis Expressions) dùng để làm gì?",
+    "A": "Tạo các chỉ số đo lường (Measures) và cột tính toán tùy biến",
+    "B": "Lập trình web ứng dụng",
+    "C": "Viết kịch bản diệt virus",
+    "D": "Gửi tin nhắn tự động",
+    "ans": "A",
+    "expl": "DAX là ngôn ngữ công thức trong Power BI giúp KTV tạo các phép tính thống kê phức tạp và chỉ số đo lường linh hoạt trên mô hình dữ liệu."
+  },
+  {
+    "q": "Công cụ 'Conditional Formatting' trong Excel hỗ trợ KTV thế nào?",
+    "A": "Tự động tô màu/đánh dấu các ô dữ liệu thỏa mãn điều kiện rủi ro chỉ định",
+    "B": "Tính tổng tự động",
+    "C": "Khóa sheet không cho chỉnh sửa",
+    "D": "Xóa dữ liệu sai lệch",
+    "ans": "A",
+    "expl": "Conditional Formatting tô màu nổi bật các giao dịch vượt ngưỡng, quá hạn hoặc có dấu hiệu dị biệt để KTV dễ quan sát."
+  },
+  {
+    "q": "Khái niệm 'Data Pipeline' trong kiểm toán tự động đề cập đến:",
+    "A": "Quy trình tự động chuyển dữ liệu từ nguồn trích xuất qua các bước làm sạch, phân tích đến báo cáo",
+    "B": "Đường ống dẫn cáp quang mạng máy tính",
+    "C": "Quy trình in ấn báo cáo tài chính",
+    "D": "Việc lưu trữ chứng từ giấy",
+    "ans": "A",
+    "expl": "Data Pipeline thiết lập chuỗi xử lý dữ liệu tự động liên tục, giảm thiểu can thiệp thủ công của KTV."
+  },
+  {
+    "q": "Hàm TEXT / DATE trong Excel giúp giải quyết vấn đề gì khi làm sạch dữ liệu?",
+    "A": "Chuẩn hóa định dạng ngày tháng và văn bản thống nhất",
+    "B": "Tính lãi suất vay",
+    "C": "Đếm số ô có dữ liệu",
+    "D": "Tìm giá trị lớn nhất",
+    "ans": "A",
+    "expl": "Định dạng ngày tháng khác nhau giữa các hệ thống (dd/mm/yyyy vs mm/dd/yyyy) gây lỗi phân tích; các hàm chuỗi/ngày giúp đồng bộ hóa dữ liệu."
+  },
+  {
+    "q": "Ưu điểm nổi bật của phần mềm CaseWare IDEA trong kiểm toán là:",
+    "A": "Ghi lại nhật ký lịch sử thao tác (Audit Trail) không thể sửa đổi, đảm bảo tính minh bạch",
+    "B": "Cho phép KTV tự do chỉnh sửa dữ liệu gốc",
+    "C": "Hoàn toàn miễn phí",
+    "D": "Không cần đào tạo sử dụng",
+    "ans": "A",
+    "expl": "IDEA giữ nguyên vẹn dữ liệu gốc chỉ đọc (Read-only) và ghi lại toàn bộ lịch sử lệnh phân tích để phục vụ kiểm soát chất lượng hồ sơ."
+  },
+  {
+    "q": "Biểu đồ Pareto (80/20) trong kiểm toán thường được ứng dụng để:",
+    "A": "Xác định 20% nhóm khách hàng/khoản mục chiếm 80% tổng giá trị dư nợ hoặc rủi ro",
+    "B": "Tính chi phí quản lý doanh nghiệp",
+    "C": "Dự báo tỷ giá hối đoái",
+    "D": "Phân tích biến động cổ phiếu",
+    "ans": "A",
+    "expl": "Nguyên lý Pareto giúp KTV tập trung nguồn lực kiểm toán vào nhóm ít khoản mục nhưng chiếm tỷ trọng giá trị trọng yếu nhất."
+  },
+  {
+    "q": "Khi làm việc với tập dữ liệu lớn (Big Data), hạn chế chính của Microsoft Excel là gì?",
+    "A": "Giới hạn 1.048.576 dòng dữ liệu và giảm tốc độ khi dữ liệu quá nặng",
+    "B": "Không hỗ trợ tính tổng",
+    "C": "Giao diện khó nhìn",
+    "D": "Không vẽ được biểu đồ cột",
+    "ans": "A",
+    "expl": "Trang tính Excel tiêu chuẩn giới hạn tối đa 1.048.576 dòng và dễ bị treo khi xử lý tập dữ liệu dung lượng hàng gigabyte."
+  },
+  {
+    "q": "Vì sao Python vượt trội hơn Excel khi xử lý phân tích dữ liệu kiểm toán nâng cao?",
+    "A": "Có hệ sinh thái thư viện phong phú (Pandas, Scikit-learn) tối ưu xử lý dữ liệu lớn và học máy",
+    "B": "Có giao diện bấm chuột dễ hơn",
+    "C": "Không bao giờ bị lỗi chương trình",
+    "D": "Tự động viết kết luận kiểm toán",
+    "ans": "A",
+    "expl": "Python có khả năng tự động hóa cao, xử lý hàng triệu dòng dữ liệu linh hoạt và tích hợp các thuật toán học máy phát hiện gian lận phức tạp."
+  },
+  {
+    "q": "Ứng dụng nào của ngôn ngữ R giúp kiểm toán viên phát hiện các giao dịch bất thường dựa trên chuỗi thời gian?",
+    "A": "Thư viện anomalize / forecast phát hiện dị biệt theo chuỗi thời gian",
+    "B": "Gửi email tự động",
+    "C": "Quản lý nhân sự",
+    "D": "Chỉnh sửa tệp hình ảnh",
+    "ans": "A",
+    "expl": "Ngôn ngữ R cung cấp các gói phân tích thống kê chuyên sâu (như anomalize) hỗ trợ bóc tách yếu tố mùa vụ và lọc dị biệt."
+  },
+  {
+    "q": "Tính năng nào của ACL Analytics giúp chuẩn hóa dữ liệu từ nhiều nguồn khác nhau?",
+    "A": "Nhập và xử lý làm sạch dữ liệu (Import and Data Normalization)",
+    "B": "In báo cáo",
+    "C": "Vẽ tranh minh họa",
+    "D": "Tạo slide thuyết trình",
+    "ans": "A",
+    "expl": "ACL cho phép đồng bộ hóa kiểu dữ liệu, cấu trúc trường và mã hóa từ nhiều hệ thống kế toán khác nhau về một chuẩn duy nhất."
+  },
+  {
+    "q": "Hạn chế lớn nhất khi triển khai các công cụ chuyên dụng như CaseWare IDEA hay ACL là gì?",
+    "A": "Chi phí bản quyền cao và yêu cầu đào tạo kỹ năng chuyên sâu cho KTV",
+    "B": "Không thể xử lý dữ liệu số",
+    "C": "Tốc độ xử lý quá chậm",
+    "D": "Không tương thích với máy tính cá nhân",
+    "ans": "A",
+    "expl": "Các phần mềm CAATs chuyên dụng đòi hỏi doanh nghiệp kiểm toán đầu tư chi phí bản quyền lớn và thời gian đào tạo nhân sự."
+  },
+  {
+    "q": "Lợi ích quan trọng nhất của việc trực quan hóa dữ liệu bằng Tableau / Power BI là gì?",
+    "A": "Truyền đạt kết quả kiểm toán phức tạp một cách trực quan, dễ hiểu cho hội đồng quản trị và khách hàng",
+    "B": "Thay thế giấy làm việc kiểm toán",
+    "C": "Tự động phê duyệt hóa đơn",
+    "D": "Giảm bớt nghĩa vụ thuế",
+    "ans": "A",
+    "expl": "Đồ họa tương tác giúp người đọc dễ hình dung bức tranh tổng thể về rủi ro và xu hướng thay vì các con số khô khan."
+  },
+  {
+    "q": "Thách thức lớn nhất khi kết nối Power BI với hệ thống dữ liệu doanh nghiệp là:",
+    "A": "Khai phá và tích hợp dữ liệu từ các hệ thống ERP phức tạp và phân tán",
+    "B": "Màu sắc biểu đồ không đẹp",
+    "C": "Không có kết nối mạng",
+    "D": "Máy in không nhận lệnh",
+    "ans": "A",
+    "expl": "Đòi hỏi hiểu biết về cấu trúc CSDL nguồn và thiết lập mối quan hệ (Data Modeling) giữa các bảng dữ liệu phức tạp."
+  },
+  {
+    "q": "Lợi ích của công cụ Alteryx trong kiểm toán là gì?",
+    "A": "Xây dựng quy trình tự động hóa phân tích (Analytic Process Automation) dạng sơ đồ luồng không cần viết mã",
+    "B": "Gõ văn bản tiếng Việt",
+    "C": "Quản lý lịch họp",
+    "D": "Thiết kế logo",
+    "ans": "A",
+    "expl": "Alteryx cho phép kéo-thả các nút chức năng để tạo luồng xử lý và làm sạch dữ liệu phức tạp một cách trực quan."
+  },
+  {
+    "q": "Để tính tổng doanh thu theo từng khu vực trong Excel, KTV nên áp dụng giải pháp nào?",
+    "A": "Sử dụng hàm SUMIFS hoặc tạo Pivot Table",
+    "B": "Tính cộng thủ công từng ô",
+    "C": "Dùng hàm AVERAGE",
+    "D": "Dùng hàm MIN/MAX",
+    "ans": "A",
+    "expl": "SUMIFS và Pivot Table là các giải pháp tối ưu giúp tổng hợp số liệu theo các tiêu chí phân nhóm cụ thể."
+  },
+  {
+    "q": "Trong kiểm toán, tính năng 'Fuzzy Matching' (Ghép nối mờ) giúp phát hiện:",
+    "A": "Các văn bản hoặc tên chuỗi ký tự gần giống nhau (như tên nhà cung cấp viết sai chính tả)",
+    "B": "Số tiền tính sai lẻ thập phân",
+    "C": "Lỗi định dạng ô",
+    "D": "Ngày tháng bị gõ thừa",
+    "ans": "A",
+    "expl": "Fuzzy Matching so sánh độ tương đồng chuỗi ký tự để phát hiện các tên/địa chỉ bị cố tình gõ chệch chữ để qua mặt kiểm soát."
+  },
+  {
+    "q": "Chức năng phân tích dự báo (Predictive Analytics) trong IBM Watson Analytics hỗ trợ KTV:",
+    "A": "Xác định các yếu tố ảnh hưởng chính và xây dựng mô hình dự đoán rủi ro tài chính",
+    "B": "Tổng hợp công nợ",
+    "C": "In báo cáo kiểm toán",
+    "D": "Kiểm tra lỗi font chữ",
+    "ans": "A",
+    "expl": "Tận dụng AI và Machine Learning để nhận diện mô hình rủi ro ẩn sâu trong tập dữ liệu lịch sử."
+  },
+  {
+    "q": "Việc tự động hóa các công đoạn kiểm tra bằng macro/VBA trong Excel giúp KTV:",
+    "A": "Tiết kiệm thời gian thực hiện các công việc lặp đi lặp lại và giảm sai sót thủ công",
+    "B": "Xóa hoàn toàn chứng từ kế toán",
+    "C": "Không cần kiểm tra lại kết quả",
+    "D": "Thay đổi số liệu kế toán",
+    "ans": "A",
+    "expl": "VBA/Macro tự động hóa các thao tác chuẩn hóa, lọc và tính toán định kỳ, nâng cao hiệu suất làm việc."
+  },
+  {
+    "q": "Ứng dụng của thuật toán phân cụm (Clustering like K-Means) trong kiểm toán là:",
+    "A": "Gộp các giao dịch có đặc điểm tương tự vào các cụm và phát hiện các điểm dị biệt nằm ngoài các cụm",
+    "B": "Tính tổng chi phí",
+    "C": "Đếm số ô dữ liệu",
+    "D": "Sắp xếp theo ngày",
+    "ans": "A",
+    "expl": "Phân cụm không giám sát giúp KTV phát hiện các nhóm giao dịch bất thường mà không cần định trước luật lọc."
+  },
+  {
+    "q": "Ngôn ngữ R cung cấp khả năng trực quan hóa dữ liệu thống kê vượt trội nhờ gói thư viện nào?",
+    "A": "ggplot2",
+    "B": "word",
+    "C": "excel",
+    "D": "notepad",
+    "ans": "A",
+    "expl": "ggplot2 trong R dựa trên lý thuyết Ngữ pháp đồ họa (Grammar of Graphics), tạo ra các đồ thị thống kê chất lượng xuất bản cao."
+  },
+  {
+    "q": "Tính năng 'Kiểm tra tính toàn vẹn' (Integrity Verification) của ACL thực hiện bằng cách:",
+    "A": "Tính toán tổng kiểm tra (Control Totals / Hash Totals) và đếm số lượng bản ghi để đối chiếu",
+    "B": "Chỉnh sửa số liệu cho vừa vặn",
+    "C": "Xóa các bản ghi không hợp lệ",
+    "D": "Đổi tên các trường dữ liệu",
+    "ans": "A",
+    "expl": "So sánh tổng số tiền và số bản ghi trích xuất với dữ liệu gốc để đảm bảo không bị mất hoặc thêm dữ liệu trong quá trình truyền tải."
+  },
+  {
+    "q": "Lý do CaseWare IDEA được các tổ chức kiểm toán chuyên nghiệp tin dùng là:",
+    "A": "Tích hợp sẵn hơn 100 thủ tục kiểm toán tự động chuyên dụng và đảm bảo tính toàn vẹn dữ liệu gốc",
+    "B": "Không tốn chi phí",
+    "C": "Dễ dùng hơn MS Word",
+    "D": "Thay thế vai trò kiểm toán viên",
+    "ans": "A",
+    "expl": "IDEA xây dựng sẵn các kịch bản kiểm tra gian lận (Benford, Gap, Duplicate, Sampling) chuẩn hóa cho ngành kiểm toán."
+  },
+  {
+    "q": "Tableau giúp nâng cao hiệu quả giao tiếp kết quả kiểm toán bằng cách nào?",
+    "A": "Cung cấp báo cáo dạng Dashboard trực quan, cho phép thao tác khoan sâu (Drill-down) chi tiết",
+    "B": "Tự động gửi tin nhắn SMS cho khách hàng",
+    "C": "Chuyển dữ liệu thành dạng âm thanh",
+    "D": "In báo cáo ra giấy khổ lớn",
+    "ans": "A",
+    "expl": "Drill-down cho phép người xem từ biểu đồ tổng quan nhấp chuột để soi chiếu ngay chứng từ chi tiết tạo nên con số đó."
+  },
+  {
+    "q": "Đặc điểm nào sau đây KHÔNG phải của phân tích đề xuất (Prescriptive Analytics)?",
+    "A": "Chỉ dừng lại ở việc mô tả dữ liệu quá khứ",
+    "B": "Xác định các giải pháp tối ưu và hỗ trợ ra quyết định",
+    "C": "Đánh giá các kịch bản khác nhau để đưa ra khuyến nghị",
+    "D": "Trả lời câu hỏi 'Chúng ta nên làm gì?'",
+    "ans": "A",
+    "expl": "Phân tích mô tả mới dừng ở quá khứ; phân tích đề xuất vượt xa hơn bằng cách đưa ra giải pháp và hành động cụ thể."
+  },
+  {
+    "q": "Vai trò quan trọng nhất của phân tích đề xuất trong kiểm toán là gì?",
+    "A": "Hỗ trợ KTV đưa ra các khuyến nghị kiểm toán có giá trị gia tăng và kế hoạch xử lý rủi ro tối ưu",
+    "B": "Thay thế thủ tục xác nhận ngân hàng",
+    "C": "Tự động điều chỉnh sổ sách kế toán",
+    "D": "Giảm thời gian lập báo cáo tài chính",
+    "ans": "A",
+    "expl": "Giúp KTV không chỉ chỉ ra sai sót mà còn tư vấn các biện pháp cải thiện hệ thống kiểm soát nội bộ cho đơn vị."
+  },
+  {
+    "q": "Khi sử dụng biểu đồ cột (Bar Chart) trong kiểm toán, KTV nên chú ý điều gì về mốc gốc của trục tung?",
+    "A": "Trục tung nên bắt đầu từ giá trị 0 để tránh bóp méo tỷ lệ so sánh giữa các cột",
+    "B": "Trục tung nên bắt đầu từ số tùy ý để làm cho sự chênh lệch trông lớn hơn",
+    "C": "Không cần hiển thị trục tung",
+    "D": "Trục tung luôn đặt ở phía bên phải",
+    "ans": "A",
+    "expl": "Bắt đầu trục tung khác 0 trong biểu đồ cột sẽ làm sai lệch thị giác về tỷ lệ tương đối giữa các giá trị được so sánh."
+  },
+  {
+    "q": "Hàm QUARTILE trong Excel được dùng để làm gì trong phát hiện ngoại lệ?",
+    "A": "Xác định các giá trị Tứ phân vị (Q1, Q2, Q3) để tính khoảng Tứ phân vị (IQR)",
+    "B": "Tính giá trị trung bình cộng",
+    "C": "Tính tổng các ô thỏa mãn điều kiện",
+    "D": "Tìm chuỗi ký tự trùng lặp",
+    "ans": "A",
+    "expl": "IQR (Q3 - Q1) là nền tảng để xác định hàng rào phát hiện điểm dị biệt: [Q1 - 1.5*IQR, Q3 + 1.5*IQR]."
+  },
+  {
+    "q": "Trong Python, câu lệnh `df.drop_duplicates()` có tác dụng gì?",
+    "A": "Xóa các dòng dữ liệu bị trùng lặp hoàn toàn trong DataFrame",
+    "B": "Xóa các cột bị thiếu",
+    "C": "Xóa toàn bộ tập dữ liệu",
+    "D": "Tạo bản sao của tập dữ liệu",
+    "ans": "A",
+    "expl": "Đây là hàm phổ biến trong thư viện Pandas dùng để lọc bỏ các bản ghi trùng khớp."
+  },
+  {
+    "q": "Khi nào kiểm toán viên nên áp dụng thủ tục lấy mẫu kiểm toán thay vì kiểm tra 100% bằng ADA?",
+    "A": "Khi chứng từ gốc ở dạng giấy chưa được số hóa hoặc chi phí thu thập dữ liệu điện tử quá cao",
+    "B": "Khi dữ liệu đã có sẵn dạng Excel",
+    "C": "Khi hệ thống kế toán chạy trên phần mềm hiện đại",
+    "D": "Khi dung lượng dữ liệu rất nhỏ",
+    "ans": "A",
+    "expl": "Dữ liệu chưa số hóa (chứng từ giấy) không thể xử lý tự động bằng phần mềm, buộc KTV phải áp dụng lấy mẫu truyền thống."
+  },
+  {
+    "q": "Chỉ số R-squared (R²) trong mô hình hồi quy doanh thu bằng 0.95 có ý nghĩa gì?",
+    "A": "95% sự biến động của doanh thu được giải thích bởi các biến độc lập trong mô hình",
+    "B": "Doanh thu tăng 95% so với năm trước",
+    "C": "Mô hình có 5% độ chính xác",
+    "D": "Có 95 sai sót trong tập dữ liệu",
+    "ans": "A",
+    "expl": "R² đo lường mức độ phù hợp của mô hình; R² càng gần 1 chứng tỏ mối quan hệ phụ thuộc càng mạnh."
+  },
+  {
+    "q": "Hàm VLOOKUP trả về lỗi `#N/A` có nghĩa là gì?",
+    "A": "Không tìm thấy giá trị tra cứu tương ứng trong cột đầu tiên của bảng tham chiếu",
+    "B": "Công thức bị sai cú pháp",
+    "C": "Cột cần tính bị lỗi chia cho 0",
+    "D": "Trang tính bị khóa",
+    "ans": "A",
+    "expl": "Lỗi #N/A (Not Available) xuất hiện khi giá trị tìm kiếm không tồn tại trong vùng tham chiếu, hỗ trợ KTV phát hiện các mã không hợp lệ."
+  },
+  {
+    "q": "Kỹ thuật 'Heatmap' (Biểu đồ nhiệt) trong phân tích kiểm toán giúp làm nổi bật:",
+    "A": "Mật độ phân bố và mức độ tập trung của rủi ro/giao dịch theo màu sắc đậm nhạt",
+    "B": "Nhiệt độ của phòng máy chủ",
+    "C": "Tốc độ xử lý của máy tính",
+    "D": "Thời gian hoàn thành cuộc kiểm toán",
+    "ans": "A",
+    "expl": "Heatmap sử dụng dải màu để trực quan hóa tức thì các vùng có tần suất hoặc giá trị rủi ro cao bất thường."
+  },
+  {
+    "q": "Việc trích xuất dữ liệu kế toán trực tiếp qua cổng ODBC/API mang lại lợi ích gì?",
+    "A": "Đảm bảo tính trung thực, giảm rủi ro dữ liệu bị can thiệp thủ công khi xuất ra file trung gian",
+    "B": "Giúp KTV không cần xin phép khách hàng",
+    "C": "Tự động sửa lỗi sai sót kế toán",
+    "D": "Tăng dung lượng ổ cứng",
+    "ans": "A",
+    "expl": "Kết nối trực tiếp CSDL qua ODBC giữ nguyên tính toàn vẹn (Integrity) của dữ liệu nguồn."
+  },
+  {
+    "q": "Trong Power Query, thao tác 'Unpivot Columns' giúp KTV:",
+    "A": "Chuyển đổi dữ liệu từ dạng hàng ngang (wide format) sang dạng hàng dọc (long format) chuẩn hóa",
+    "B": "Xóa các cột dữ liệu",
+    "C": "Tính tổng dữ liệu",
+    "D": "Đổi tên trang tính",
+    "ans": "A",
+    "expl": "Chuẩn hóa bảng dữ liệu về dạng phẳng (Tabular format) để thuận tiện cho việc tạo Pivot Table và mô hình hóa."
+  },
+  {
+    "q": "Biểu đồ Waterfall (Biểu đồ thác nước) hữu ích nhất khi KTV muốn phân tích:",
+    "A": "Sự biến động tích lũy từng bước từ số dư đầu kỳ đến số dư cuối kỳ của một tài khoản",
+    "B": "Cơ cấu nhóm nhân viên",
+    "C": "Tỷ lệ khách hàng nam/nữ",
+    "D": "Danh mục phần mềm",
+    "ans": "A",
+    "expl": "Waterfall Chart thể hiện sự tăng/giảm tác động nối tiếp nhau từ giá trị ban đầu đến giá trị kết thúc."
+  },
+  {
+    "q": "Trong SQL, mệnh đề `GROUP BY` thường đi kèm với các hàm nào?",
+    "A": "Các hàm tổng hợp như SUM, COUNT, AVG, MIN, MAX",
+    "B": "Mệnh đề UPDATE",
+    "C": "Lệnh DELETE",
+    "D": "Lệnh DROP TABLE",
+    "ans": "A",
+    "expl": "GROUP BY gom nhóm các dòng có cùng giá trị để thực hiện tính toán thống kê tổng hợp."
+  },
+  {
+    "q": "Việc phân tích tỷ lệ (Ratio Analysis) bằng ADA giúp KTV:",
+    "A": "Tự động tính toán và so sánh hàng loạt các chỉ số tài chính giữa các kỳ hoặc với trung bình ngành",
+    "B": "Xác nhận số dư ngân hàng",
+    "C": "Kiểm kê kho bãi",
+    "D": "Đọc bản vẽ kỹ thuật",
+    "ans": "A",
+    "expl": "ADA giúp tính nhanh hàng trăm tỷ số tài chính (khả năng thanh toán, đòn đẩy, sinh lời) trên toàn bộ các đơn vị thành viên."
+  },
+  {
+    "q": "KNIME Analytics Platform có đặc điểm nào giúp KTV dễ tiếp cận mà không cần lập trình?",
+    "A": "Giao diện trực quan với cơ chế kéo-thả các nút (Nodes) để thiết kế luồng xử lý dữ liệu",
+    "B": "Phải gõ mã C++",
+    "C": "Chỉ hoạt động trên điện thoại",
+    "D": "Không có tính năng lọc dữ liệu",
+    "ans": "A",
+    "expl": "KNIME là công cụ mã nguồn mở dựa trên luồng công việc (Workflow-based) cho phép xây dựng mô hình phân tích không cần viết code."
+  },
+  {
+    "q": "Điều gì có thể xảy ra nếu một đồ thị trong kiểm toán được thiết kế không đúng cách?",
+    "A": "KTV nhận thức sai lệch rủi ro và bỏ sót các vấn đề trọng yếu cần điều tra",
+    "B": "Thông tin trở nên rõ ràng hơn",
+    "C": "Tốc độ xử lý của máy tính tăng lên",
+    "D": "Luôn luôn phát hiện ra gian lận",
+    "ans": "A",
+    "expl": "Trình bày trực quan sai dẫn đến diễn giải sai lệch (Misleading visual representation) gây hậu quả xấu đến xét đoán kiểm toán."
+  },
+  {
+    "q": "Công cụ 'Data Validation' trong Excel giúp KTV làm gì khi nhập dữ liệu thử nghiệm?",
+    "A": "Kiểm soát tiêu chuẩn/định dạng dữ liệu đầu vào để tránh lỗi nhập liệu",
+    "B": "Tự động tính toán",
+    "C": "Tạo báo cáo kiểm toán",
+    "D": "In ấn tài liệu",
+    "ans": "A",
+    "expl": "Ràng buộc kiểu dữ liệu, danh sách chọn (Dropdown) hoặc dải giá trị cho phép nhập vào ô tính."
+  },
+  {
+    "q": "Biểu đồ Scatterplot thường hiển thị đường nào để mô tả xu hướng mối quan hệ giữa hai biến?",
+    "A": "Đường xu hướng (Trendline / Regression line)",
+    "B": "Đường gióng ngang",
+    "C": "Đường nét đứt ngẫu nhiên",
+    "D": "Không có đường nào",
+    "ans": "A",
+    "expl": "Đường xu hướng thể hiện hướng di chuyển chung và mức độ phụ thuộc giữa hai biến số."
+  },
+  {
+    "q": "Rủi ro tổng hợp (Aggregate Risk) trong kiểm toán xảy ra khi:",
+    "A": "Nhiều sai sót nhỏ không trọng yếu khi xét riêng lẻ nhưng cộng dồn lại thành sai sót trọng yếu",
+    "B": "Một sai sót duy nhất rất lớn phát sinh",
+    "C": "Không có sai sót nào xảy ra",
+    "D": "Tất cả các giao dịch đều có chứng từ",
+    "ans": "A",
+    "expl": "ADA giúp tổng hợp và phát hiện các tích tụ sai sót nhỏ nằm dưới ngưỡng trọng yếu riêng lẻ nhưng có tổng giá trị vượt ngưỡng trọng yếu tổng thể."
+  },
+  {
+    "q": "Trong kiểm toán, việc điều chỉnh tỷ lệ trục trên đồ thị có thể dẫn đến hậu quả gì?",
+    "A": "Làm thay đổi đáng kể thị giác trình bày, dẫn đến các góc nhìn khác nhau về cùng một tập dữ liệu",
+    "B": "Luôn làm cho dữ liệu minh bạch hơn",
+    "C": "Tự động phát hiện gian lận",
+    "D": "Giảm bớt vai trò của kiểm toán viên",
+    "ans": "A",
+    "expl": "Thay đổi tỷ lệ trục làm biến dạng độ dốc đường biểu đồ, có thể tạo cảm giác biến động rất lớn hoặc không đáng kể."
+  },
+  {
+    "q": "KTV có thể thu thập bằng chứng kiểm toán điện tử bằng các phương pháp nào?",
+    "A": "Trích xuất CSDL, chạy thử nghiệm kiểm soát tự động, phân tích dữ liệu và đối chiếu hệ thống",
+    "B": "Chỉ quan sát bằng mắt",
+    "C": "Phỏng vấn miệng không lưu hồ sơ",
+    "D": "Đo đạc thủ công",
+    "ans": "A",
+    "expl": "Bằng chứng dữ liệu điện tử được thu thập thông qua các kỹ thuật ADA và công cụ kiểm toán phần mềm (CAATs)."
+  },
+  {
+    "q": "Dấu hiệu nào dưới đây cho thấy rủi ro gian lận trong doanh thu?",
+    "A": "Doanh số tăng đột biến vào những ngày cuối cùng của niên độ tài chính",
+    "B": "Các khoản phải thu quá hạn tăng cao bất thường",
+    "C": "Số lượng chứng từ bị xuất lùi ngày",
+    "D": "Tất cả các đáp án trên",
+    "ans": "D",
+    "expl": "Các bất thường về mặt thời điểm, sự tích tụ nợ khó đòi và chứng từ vi phạm chuỗi thời gian đều là dấu hiệu đỏ gian lận doanh thu."
+  },
+  {
+    "q": "Rủi ro phổ biến trong chu trình mua hàng là gì?",
+    "A": "Thanh toán cho nhà cung cấp không có thực (NCC ma)",
+    "B": "Ghi nhận hóa đơn mua hàng trùng lặp",
+    "C": "Mua hàng vượt quá hạn mức phê duyệt",
+    "D": "Tất cả các đáp án trên",
+    "ans": "D",
+    "expl": "Đây là các rủi ro gian lận và thất thoát chi phí phổ biến mà ADA kiểm tra chu trình mua hàng tập trung phát hiện."
+  },
+  {
+    "q": "Rủi ro lớn nhất khi kiểm toán hàng tồn kho là gì?",
+    "A": "Hàng tồn kho bị ghi nhận cao hơn giá trị thực tế (khai khống hoặc không trích lập dự phòng)",
+    "B": "Hàng tồn kho được xếp ngăn nắp",
+    "C": "Có quá nhiều loại hàng tồn kho",
+    "D": "Nhập kho đúng quy trình",
+    "ans": "A",
+    "expl": "Tồn kho bị thổi phồng giá trị để làm đẹp báo cáo tài chính là rủi ro trọng yếu hàng đầu."
+  },
+  {
+    "q": "Kiểm toán viên có thể phát hiện hàng tồn kho lỗi thời bằng kỹ thuật ADA nào?",
+    "A": "Tính số ngày quay vòng tồn kho và lọc các mã hàng không có giao dịch xuất kho trong thời gian dài",
+    "B": "Đếm số kệ hàng",
+    "C": "Xem màu sắc sản phẩm",
+    "D": "Đo kích thước kho",
+    "ans": "A",
+    "expl": "ADA dễ dàng quét toàn bộ danh mục vật tư/hàng hóa để chỉ ra các mã hàng chậm luân chuyển (Slow-moving inventory)."
+  },
+  {
+    "q": "Dấu hiệu bất thường khi kiểm toán tài sản cố định bao gồm:",
+    "A": "Tài sản có giá trị lớn nhưng không có chứng từ sở hữu/nguồn gốc",
+    "B": "Chi phí sửa chữa vốn hóa sai thành tài sản",
+    "C": "Tài sản đã thanh lý vẫn tiếp tục trích khấu hao",
+    "D": "Tất cả các đáp án trên",
+    "ans": "D",
+    "expl": "ADA giúp lọc các giao dịch TSCĐ thiếu thông tin bắt buộc hoặc có logic khấu hao bất thường."
+  },
+  {
+    "q": "Rủi ro nào dưới đây xuất hiện trong chu trình lương?",
+    "A": "Ghi nhận chi phí lương cho nhân viên đã nghỉ việc hoặc không tồn tại",
+    "B": "Tính sai tỷ lệ trích bảo hiểm xã hội",
+    "C": "Chi trả tiền thưởng vượt thẩm quyền",
+    "D": "Tất cả các đáp án trên",
+    "ans": "D",
+    "expl": "Các rủi ro liên quan đến gian lận hồ sơ nhân sự, tính toán sai chỉ số và vi phạm chính sách đãi ngộ."
+  },
+  {
+    "q": "Khi kiểm toán khoản mục vay và nợ thuê tài chính, ADA hỗ trợ KTV thế nào?",
+    "A": "Tính toán lại toàn bộ chi phí lãi vay và lịch phân bổ nợ gốc chính xác theo hợp đồng",
+    "B": "Tự động trả nợ cho ngân hàng",
+    "C": "In hợp đồng vay",
+    "D": "Xóa thông tin khoản vay",
+    "ans": "A",
+    "expl": "ADA thực hiện lại phép tính (Recalculation) lãi vay theo lãi suất thả nổi/cố định cho 100% các khoản vay nhanh chóng."
+  },
+  {
+    "q": "Phát hiện khoảng trống trong chuỗi số hóa đơn (Invoice Gap Detection) giúp KTV phát hiện:",
+    "A": "Hóa đơn bán hàng bị giấu bớt để trốn thuế hoặc ghi nhận doanh thu ngoài sổ sách",
+    "B": "Doanh thu tăng trưởng tốt",
+    "C": "Khách hàng thanh toán nhanh",
+    "D": "Đơn hàng được giao đúng hạn",
+    "ans": "A",
+    "expl": "Số hóa đơn bị hủy hoặc biến mất không lý do là dấu hiệu của việc giấu doanh thu."
+  },
+  {
+    "q": "Khi doanh thu tăng đột biến cuối năm, KTV nên thực hiện thủ tục ADA nào bổ sung?",
+    "A": "Phân tích đối chiếu ngày ghi nhận doanh thu với ngày ký nhận phiếu xuất kho/vận đơn",
+    "B": "Bỏ qua vì doanh nghiệp bán hàng tốt",
+    "C": "Chỉ kiểm tra tổng số tiền",
+    "D": "Gửi lời chúc mừng doanh nghiệp",
+    "ans": "A",
+    "expl": "Xác minh tính đúng kỳ (Cut-off) bằng cách kết hợp bảng dữ liệu bán hàng với dữ liệu kho vận."
+  },
+  {
+    "q": "Phát hiện nhân viên và nhà cung cấp có cùng số tài khoản ngân hàng là dấu hiệu của:",
+    "A": "Gian lận lập nhà cung cấp ma để tham ô tiền của công ty",
+    "B": "Nhân viên hỗ trợ nhà cung cấp",
+    "C": "Quy trình thanh toán ưu việt",
+    "D": "Sự hợp tác thân thiết",
+    "ans": "A",
+    "expl": "Xung đột lợi ích và gian lận rút tiền công ty chuyển vào tài khoản cá nhân nhân viên."
+  },
+  {
+    "q": "Trong kiểm toán lương, nhân viên có tên trên bảng lương nhưng thiếu mã định danh nhân sự cần được:",
+    "A": "Khoanh vùng điều tra rủi ro 'Nhân viên ma' (Ghost employee)",
+    "B": "Tăng lương ngay",
+    "C": "Khen thưởng",
+    "D": "Chuyển sang phòng ban khác",
+    "ans": "A",
+    "expl": "Thiếu mã hồ sơ gốc là ngoại lệ bắt buộc KTV phải xác minh tính hiện hữu của nhân sự đó."
+  },
+  {
+    "q": "Khi khách hàng nợ quá hạn vẫn được tiếp tục duyệt xuất hàng, KTV cần làm gì?",
+    "A": "Kiểm tra kiểm soát phê duyệt ngoại lệ hạn mức tín dụng có đúng thẩm quyền không",
+    "B": "Xóa nợ cho khách hàng",
+    "C": "Không cho bán hàng nữa",
+    "D": "Tự động trích lập dự phòng 100%",
+    "ans": "A",
+    "expl": "Đánh giá sự tuân thủ quy trình kiểm soát nội bộ về quản lý rủi ro tín dụng khách hàng."
+  },
+  {
+    "q": "Phân tích nguyên nhân hàng bán bị trả lại tăng đột biến giúp KTV phát hiện:",
+    "A": "Rủi ro ghi nhận doanh thu ảo trước thời điểm khóa sổ rồi hủy hàng sau niên độ",
+    "B": "Chất lượng bao bì đẹp",
+    "C": "Giá bán rẻ",
+    "D": "Thời tiết thay đổi",
+    "ans": "A",
+    "expl": "Gian lận doanh thu ảo thường đi kèm với việc phát sinh hàng trả lại lớn ngay đầu niên độ sau."
+  },
+  {
+    "q": "Tài sản cố định tăng mạnh nhưng chi phí khấu hao không tăng tương ứng có thể do:",
+    "A": "Tài sản chưa đưa vào sử dụng, ghi nhận khống hoặc tính sai thời gian bắt đầu khấu hao",
+    "B": "Máy móc quá hiện đại",
+    "C": "Nhà cung cấp giảm giá",
+    "D": "Tài sản tự sinh lời",
+    "ans": "A",
+    "expl": "ADA giúp phát hiện mâu thuẫn logic giữa nguyên giá tài sản và chi phí khấu hao trích lập."
+  },
+  {
+    "q": "Việc một khách hàng nhận nhiều khoản vay nhỏ ngay dưới hạn mức phê duyệt là dấu hiệu của:",
+    "A": "Hành vi lách hạn mức phê duyệt (Structuring / Smurfing) để tránh sự kiểm soát cấp cao",
+    "B": "Nhu cầu vốn nhỏ",
+    "C": "Sự linh hoạt trong kinh doanh",
+    "D": "Thủ tục đơn giản",
+    "ans": "A",
+    "expl": "Chia nhỏ giao dịch để nằm dưới ngưỡng phê duyệt kiểm soát là dấu hiệu sai phạm phổ biến."
+  },
+  {
+    "q": "Hoạt động nào KHÔNG thuộc ADA trong kiểm toán mua hàng thanh toán?",
+    "A": "Phân tích chi phí sản xuất trực tiếp",
+    "B": "Phân tích giao dịch theo dải giá trị",
+    "C": "Kiểm tra khoảng trống và trùng lặp hóa đơn mua",
+    "D": "So sánh danh sách NCC với nhân viên",
+    "ans": "A",
+    "expl": "Chi phí sản xuất thuộc quản lý giá thành kho, không thuộc chu trình mua hàng - thanh toán."
+  },
+  {
+    "q": "Việc kiểm tra sổ cái bán hàng và công nợ phải thu giúp KTV xác minh cơ sở dẫn liệu nào?",
+    "A": "Tính hiện hữu, tính đầy đủ và giá trị đánh giá của khoản mục phải thu",
+    "B": "Tính pháp lý của giấy phép kinh doanh",
+    "C": "Số lượng xe máy của công ty",
+    "D": "Trình độ ngoại ngữ của nhân viên",
+    "ans": "A",
+    "expl": "Xác minh các khoản nợ có thực sự tồn tại và được đánh giá đúng khả năng thu hồi hay không."
+  },
+  {
+    "q": "Phân tích dữ liệu hàng tồn kho KHÔNG bao gồm công việc nào sau đây?",
+    "A": "Phân tích định giá cổ phiếu thị trường của đối thủ",
+    "B": "Phân tích tuổi hàng tồn kho",
+    "C": "Kiểm tra số dư tồn kho âm",
+    "D": "Đối chiếu số lượng nhập xuất tồn",
+    "ans": "A",
+    "expl": "Định giá cổ phiếu đối thủ không nằm trong thủ tục kiểm toán hàng tồn kho đơn vị."
+  },
+  {
+    "q": "Trong Excel, loại biểu đồ nào thích hợp nhất để hiển thị cơ cấu tỷ trọng phần trăm?",
+    "A": "Pie Chart (Biểu đồ tròn) hoặc Doughnut Chart",
+    "B": "Line Chart",
+    "C": "Scatter Plot",
+    "D": "Radar Chart",
+    "ans": "A",
+    "expl": "Biểu đồ tròn/bánh thành phần biểu diễn trực quan cơ cấu đóng góp của từng phần vào 100% tổng thể."
+  },
+  {
+    "q": "Công cụ Treemap trong Tableau hữu ích khi biểu diễn:",
+    "A": "Dữ liệu phân cấp dạng các hình chữ nhật có kích thước và màu sắc tương ứng với quy mô giá trị",
+    "B": "Chuỗi thời gian các năm",
+    "C": "Biểu đồ hình sin",
+    "D": "Lịch làm việc",
+    "ans": "A",
+    "expl": "Treemap giúp so sánh tỷ trọng khối lượng giữa các nhóm danh mục dữ liệu phức tạp."
+  },
+  {
+    "q": "Thư viện NumPy trong Python tập trung vào chức năng chính nào?",
+    "A": "Tính toán đại số tuyến tính và xử lý mảng số n-chiều hiệu năng cao",
+    "B": "Soạn thảo văn bản",
+    "C": "Tạo giao diện kéo thả",
+    "D": "Gửi email",
+    "ans": "A",
+    "expl": "NumPy là thư viện nền tảng cho tính toán số học và mảng dữ liệu trong Python."
+  },
+  {
+    "q": "Lệnh 'Duplicates' trong ACL Analytics được dùng để làm gì?",
+    "A": "Lọc và xuất danh sách các bản ghi có giá trị trùng lặp trên các trường được chọn",
+    "B": "Nhân đôi dung lượng tệp",
+    "C": "Tạo hai báo cáo giống nhau",
+    "D": "Xóa sạch dữ liệu",
+    "ans": "A",
+    "expl": "Tính năng phát hiện các bản ghi trùng lặp chìa khóa (Duplicate detection)."
+  },
+  {
+    "q": "Biểu đồ Treemap trong Tableau dùng để thể hiện điều gì?",
+    "A": "Cơ cấu và tỷ trọng chi tiêu/doanh thu theo các khối hình chữ nhật",
+    "B": "Sự biến động theo từng giây",
+    "C": "Vị trí địa lý GPS",
+    "D": "Tỷ giá ngân hàng",
+    "ans": "A",
+    "expl": "Hiển thị trực quan quy mô tương đối của các danh mục dữ liệu."
+  },
+  {
+    "q": "Phần mềm nào phù hợp nhất để xử lý hàng chục triệu dòng dữ liệu tự động mà Excel bị giới hạn?",
+    "A": "ACL Analytics, CaseWare IDEA hoặc Python/SQL",
+    "B": "MS Notepad",
+    "C": "MS Paint",
+    "D": "MS Word",
+    "ans": "A",
+    "expl": "Các công cụ CAATs và ngôn ngữ lập trình chuyên dụng xử lý cơ sở dữ liệu lớn không bị giới hạn số dòng."
+  },
+  {
+    "q": "Phân tích dữ liệu trong kiểm toán giúp KTV đạt được lợi ích tổng hợp nào?",
+    "A": "Tăng độ chính xác, phát hiện sai sót rủi ro ẩn sâu và tối ưu hóa thời gian cuộc kiểm toán",
+    "B": "Không cần làm báo cáo kiểm toán",
+    "C": "Tự động thu tiền nợ cho khách hàng",
+    "D": "Thay thế hoàn toàn giám đốc tài chính",
+    "ans": "A",
+    "expl": "Nâng cao chất lượng và hiệu quả toàn diện cho công tác kiểm toán hiện đại."
+  },
+  {
+    "q": "Công cụ nào sau đây KHÔNG phải là công cụ phân tích dữ liệu kiểm toán phổ biến?",
+    "A": "Adobe Photoshop",
+    "B": "Microsoft Excel",
+    "C": "Python",
+    "D": "ACL Analytics",
+    "ans": "A",
+    "expl": "Photoshop là phần mềm xử lý đồ họa ảnh, không phải công cụ phân tích dữ liệu kiểm toán."
+  },
+  {
+    "q": "Ứng dụng của Pivot Table trong Excel là gì?",
+    "A": "Tổng hợp, phân loại, tính tổng và lập báo cáo nhanh từ tập dữ liệu thô",
+    "B": "Vẽ logo công ty",
+    "C": "Soạn hợp đồng",
+    "D": "Gửi tin nhắn",
+    "ans": "A",
+    "expl": "Tính năng tóm tắt và xoay bảng dữ liệu linh hoạt hàng đầu của Excel."
+  },
+  {
+    "q": "Công cụ Conditional Formatting giúp KTV phát hiện giao dịch bất thường bằng cách:",
+    "A": "Đánh dấu màu tự động các ô có giá trị vượt ngưỡng hoặc thỏa mãn quy tắc điều kiện",
+    "B": "Tự động sửa số tiền",
+    "C": "Xóa ô bị lỗi",
+    "D": "Khóa tính năng sửa",
+    "ans": "A",
+    "expl": "Trực quan hóa màu sắc làm nổi bật các điểm rủi ro trên trang tính."
+  },
+  {
+    "q": "Hàm COUNTIF trong Excel hỗ trợ KTV kiểm tra điều gì?",
+    "A": "Đếm số lượng bản ghi thỏa mãn một điều kiện cụ thể (như đếm số hóa đơn của 1 khách hàng)",
+    "B": "Tính tổng số tiền",
+    "C": "Tính trung bình cộng",
+    "D": "Tìm giá trị nhỏ nhất",
+    "ans": "A",
+    "expl": "Đếm tần suất xuất hiện của đối tượng theo tiêu chí lọc chỉ định."
+  },
+  {
+    "q": "Phương pháp xác định giá trị ngoại lệ dựa trên Boxplot sử dụng tiêu chuẩn nào?",
+    "A": "Các giá trị nằm ngoài khoảng [Q1 - 1.5*IQR, Q3 + 1.5*IQR]",
+    "B": "Giá trị lớn hơn 0",
+    "C": "Giá trị là số lẻ",
+    "D": "Giá trị nhỏ hơn trung bình",
+    "ans": "A",
+    "expl": "Hàng rào tứ phân vị chuẩn trong thống kê để phát hiện điểm dị biệt trên Boxplot."
+  },
+  {
+    "q": "Công thức nào trong Excel giúp xác định một giá trị có bị trùng lặp trong cột A hay không?",
+    "A": "=COUNTIF(A:A, A2) \u003e 1",
+    "B": "=SUM(A:A)",
+    "C": "=AVERAGE(A:A)",
+    "D": "=MIN(A:A)",
+    "ans": "A",
+    "expl": "Nếu số lần đếm lớn hơn 1 tức là giá trị ô A2 bị xuất hiện từ 2 lần trở lên (trùng lặp)."
+  },
+  {
+    "q": "Biểu đồ Scatter Plot thích hợp để kiểm toán viên quan sát điều gì?",
+    "A": "Mối quan hệ phân tán và các điểm dị biệt nằm xa đường xu hướng giữa 2 chỉ số",
+    "B": "Tỷ lệ tròn 100%",
+    "C": "Tên các phòng ban",
+    "D": "Số thứ tự chứng từ",
+    "ans": "A",
+    "expl": "Trực quan hóa sự tương quan và khoanh vùng các điểm ngoại lệ đơn lẻ."
+  },
+  {
+    "q": "Trong mô hình hồi quy, hệ số R² gần bằng 1 cho biết:",
+    "A": "Mô hình giải thích rất tốt sự biến động của dữ liệu thực tế",
+    "B": "Mô hình bị sai hoàn toàn",
+    "C": "Không có mối quan hệ nào",
+    "D": "Dữ liệu bị thiếu 99%",
+    "ans": "A",
+    "expl": "Độ phù hợp của mô hình tuyến tính tiệm cận mức hoàn hảo."
+  },
+  {
+    "q": "Hàm VLOOKUP thực hiện việc tìm kiếm dữ liệu theo chiều nào?",
+    "A": "Chiều dọc (Vertical) theo cột đầu tiên của vùng tham chiếu",
+    "B": "Chiều ngang theo hàng",
+    "C": "Chiều chéo",
+    "D": "Ngẫu nhiên",
+    "ans": "A",
+    "expl": "VLOOKUP (Vertical Lookup) dò tìm giá trị theo cột dọc."
+  },
+  {
+    "q": "Công cụ nào giúp đối chiếu nhanh hai bảng số liệu kế toán và ngân hàng trong Excel?",
+    "A": "Pivot Table, Power Query hoặc hàm XLOOKUP/VLOOKUP",
+    "B": "Biểu đồ hình tròn",
+    "C": "Tính năng đếm từ Word",
+    "D": "Đổi phông chữ",
+    "ans": "A",
+    "expl": "Các công cụ tra cứu và tổng hợp bảng giúp kết nối đối chiếu 2 tập dữ liệu."
+  },
+  {
+    "q": "Tại sao trực quan hóa dữ liệu lại đóng vai trò quan trọng trong báo cáo kiểm toán?",
+    "A": "Giúp người đọc nhanh chóng nắm bắt bản chất rủi ro và các điểm bất thường hơn bảng số liệu thô",
+    "B": "Để giảm bớt số trang báo cáo",
+    "C": "Vì quy định bắt buộc phải chèn ảnh",
+    "D": "Để che đi các sai sót",
+    "ans": "A",
+    "expl": "Tăng khả năng truyền tải thông tin và thuyết phục người đọc báo cáo kiểm toán."
+  },
+  {
+    "q": "Lợi ích của việc áp dụng học máy (Machine Learning) trong kiểm toán là:",
+    "A": "Tự động nhận diện các mô hình gian lận phức tạp và phân loại rủi ro chính xác hơn",
+    "B": "Giúp KTV nghỉ làm hoàn toàn",
+    "C": "Tự động trả nợ",
+    "D": "Không cần thu thập chứng từ",
+    "ans": "A",
+    "expl": "Machine Learning học từ dữ liệu gian lận lịch sử để phát hiện các thủ đoạn tinh vi mới."
+  },
+  {
+    "q": "Để lọc ra 10 khách hàng có dư nợ lớn nhất trong Excel, KTV có thể dùng:",
+    "A": "Tính năng Filter -\u003e Top 10 hoặc sắp xếp Sort Descending",
+    "B": "Dùng hàm SUM",
+    "C": "Dùng hàm AVERAGE",
+    "D": "Dùng hàm COUNT",
+    "ans": "A",
+    "expl": "Lọc và sắp xếp giảm dần giúp trích xuất nhanh 10 khoản mục có giá trị lớn nhất."
+  },
+  {
+    "q": "Khái niệm 'Data Audit Trail' (Nhật ký vết kiểm toán) có ý nghĩa gì?",
+    "A": "Ghi lại chi tiết lịch sử từng thao tác biến đổi dữ liệu để đảm bảo tính kiểm chứng",
+    "B": "Vết mực in trên báo cáo",
+    "C": "Đường đi của nhân viên kiểm toán",
+    "D": "Dấu chân tại kho hàng",
+    "ans": "A",
+    "expl": "Đảm bảo mọi bước xử lý dữ liệu của KTV đều có thể được rà soát và kiểm tra độc lập."
+  },
+  {
+    "q": "Công cụ Power BI thuộc sở hữu của tập đoàn công nghệ nào?",
+    "A": "Microsoft",
+    "B": "Google",
+    "C": "Apple",
+    "D": "IBM",
+    "ans": "A",
+    "expl": "Power BI là hệ sinh thái phân tích dữ liệu doanh nghiệp phát triển bởi Microsoft."
+  },
+  {
+    "q": "Kỹ thuật Benford's Law KHÔNG hiệu quả khi áp dụng cho tập dữ liệu nào?",
+    "A": "Tập dữ liệu bị gán hạn mức cố định hoặc số thứ tự tăng dần nhân tạo (như số điện thoại, mã định danh)",
+    "B": "Số tiền hóa đơn bán hàng",
+    "C": "Dân số các thành phố",
+    "D": "Số dư khoản phải thu",
+    "ans": "A",
+    "expl": "Định luật Benford chỉ áp dụng cho dữ liệu phát sinh tự nhiên qua nhiều dải đại lượng, không áp dụng cho số gán sẵn."
+  },
+  {
+    "q": "Trong Python, hàm `pd.read_csv()` dùng để làm gì?",
+    "A": "Đọc tệp dữ liệu định dạng CSV vào cấu trúc DataFrame của Pandas",
+    "B": "Tạo file PDF",
+    "C": "In file ra máy in",
+    "D": "Xóa file CSV",
+    "ans": "A",
+    "expl": "Cú pháp chuẩn để tải tệp văn bản phân tách bằng dấu phẩy vào Python."
+  },
+  {
+    "q": "Định dạng file .xlsx là định dạng mặc định của phần mềm nào?",
+    "A": "Microsoft Excel",
+    "B": "ACL Analytics",
+    "C": "Tableau",
+    "D": "Power BI",
+    "ans": "A",
+    "expl": "Định dạng bảng tính chuẩn từ phiên bản Excel 2007 trở về sau."
+  },
+  {
+    "q": "Khi phát hiện dữ liệu kiểm toán bị lệch định dạng ngày (ví dụ DD/MM vs MM/DD), KTV nên:",
+    "A": "Sử dụng công cụ chuyển đổi định dạng chuẩn (như Power Query / Parse Date) trước khi phân tích",
+    "B": "Xóa hết các ô lệch",
+    "C": "Bỏ qua không phân tích ngày nữa",
+    "D": "Gõ lại thủ công từng ô",
+    "ans": "A",
+    "expl": "Chuẩn hóa định dạng thời gian để tránh tính toán sai số ngày quá hạn hoặc sai chu kỳ."
+  },
+  {
+    "q": "Mục đích của việc tính chỉ số Z-score trong thống kê kiểm toán là:",
+    "A": "Đo lường khoảng cách từ một điểm dữ liệu đến giá trị trung bình tính theo đơn vị độ lệch chuẩn",
+    "B": "Tính lãi suất tiền gửi",
+    "C": "Tính tổng nợ vay",
+    "D": "Đếm số lượng hóa đơn",
+    "ans": "A",
+    "expl": "Z-score \u003e 3 hoặc \u003c -3 là tiêu chuẩn vàng để xác định điểm dữ liệu dị biệt rủi ro."
+  },
+  {
+    "q": "Tính năng 'Group By' trong Power Query giúp KTV:",
+    "A": "Gom nhóm dữ liệu theo các cột danh mục và tính tổng/trung bình tương ứng",
+    "B": "Xóa dòng trùng",
+    "C": "Đổi màu nền ô",
+    "D": "Xuất file Word",
+    "ans": "A",
+    "expl": "Tương tự GROUP BY trong SQL, giúp tóm tắt dữ liệu đa chiều."
+  },
+  {
+    "q": "Trong Tableau, dạng hiển thị 'Dashboard' là gì?",
+    "A": "Tập hợp nhiều biểu đồ phân tích phối hợp với nhau trên một màn hình tương tác",
+    "B": "Một trang tính thô",
+    "C": "Một tệp hình ảnh đơn lẻ",
+    "D": "Một đoạn mã lập trình",
+    "ans": "A",
+    "expl": "Giao diện tổng hợp bảng điều khiển tương tác đa góc nhìn."
+  },
+  {
+    "q": "Hàm SUMIF trong Excel khác hàm SUM ở điểm nào?",
+    "A": "SUMIF chỉ tính tổng các ô thỏa mãn một điều kiện cho trước",
+    "B": "SUMIF tính trung bình",
+    "C": "SUMIF đếm số ô",
+    "D": "Không có điểm gì khác",
+    "ans": "A",
+    "expl": "SUMIF bổ sung thêm tiêu chí lọc điều kiện trước khi thực hiện phép cộng."
+  },
+  {
+    "q": "Kỹ thuật 'Data Mining' (Khai phá dữ liệu) trong kiểm toán là gì?",
+    "A": "Quá trình tự động tìm kiếm các mô hình, xu hướng và mối quan hệ ẩn sâu trong tập dữ liệu lớn",
+    "B": "Khai thác khoáng sản",
+    "C": "Nhập dữ liệu thủ công",
+    "D": "In chứng từ",
+    "ans": "A",
+    "expl": "Khai phá kiến thức và mẫu rủi ro tiềm ẩn trong cơ sở dữ liệu doanh nghiệp."
+  },
+  {
+    "q": "Để tạo một Pivot Table trong Excel, bước đầu tiên KTV cần làm là:",
+    "A": "Chọn vùng dữ liệu nguồn và vào Insert -\u003e Pivot Table",
+    "B": "Vào File -\u003e Print",
+    "C": "Vào Review -\u003e Track Changes",
+    "D": "Nối mạng internet",
+    "ans": "A",
+    "expl": "Thao tác khởi tạo Pivot Table tiêu chuẩn trên thanh Ribbon của Excel."
+  },
+  {
+    "q": "Trong vùng thiết lập Pivot Table, khu vực 'Values' dùng để chứa:",
+    "A": "Các trường dữ liệu số cần tính toán tổng hợp (như Doanh số, Số tiền)",
+    "B": "Các nhãn tiêu đề hàng",
+    "C": "Các nhãn tiêu đề cột",
+    "D": "Vùng lọc chung",
+    "ans": "A",
+    "expl": "Vùng Values đảm nhận phép tính thống kê (Sum, Count, Average) cho các chỉ số số học."
+  },
+  {
+    "q": "Khu vực 'Filters' trong Pivot Table có chức năng gì?",
+    "A": "Tạo bộ lọc trên toàn bộ bảng tổng hợp theo tiêu chí danh mục chọn",
+    "B": "Tăng kích thước phông chữ",
+    "C": "Xóa dữ liệu gốc",
+    "D": "Tự động lưu file",
+    "ans": "A",
+    "expl": "Lọc toàn bộ báo cáo Pivot theo điều kiện chung (ví dụ: lọc theo từng Chi nhánh)."
+  },
+  {
+    "q": "Công cụ nào trong Excel cho phép kết hợp và hợp nhất (Merge/Append) dữ liệu từ nhiều file khác nhau?",
+    "A": "Power Query",
+    "B": "Conditional Formatting",
+    "C": "Font Style",
+    "D": "Page Setup",
+    "ans": "A",
+    "expl": "Power Query hỗ trợ gộp (Append) hoặc nối (Merge) nhiều bảng/file Excel thành một luồng dữ liệu duy nhất."
+  },
+  {
+    "q": "Để làm sạch dữ liệu trong Power Query, KTV có thể thực hiện các thao tác nào?",
+    "A": "Loại bỏ các dòng/cột không cần thiết, xử lý ô trống/trùng lặp và chuẩn hóa kiểu dữ liệu",
+    "B": "Chỉ xem dữ liệu mà không được sửa",
+    "C": "Tự động gửi file cho bộ tài chính",
+    "D": "Xóa toàn bộ ổ đĩa",
+    "ans": "A",
+    "expl": "Cung cấp trọn bộ công cụ làm sạch, chuẩn hóa và biến đổi dữ liệu (Data Transformation) trước khi nạp vào phân tích."
+  }
+];
+
+let currentSet = [];
+let userAnswers = {};
+let currentQuizSize = 45;
+let quizSubmitted = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+
+function updateProgress() {
+  const answered = Object.keys(userAnswers).length;
+  const total = currentSet.length;
+  const percent = total ? Math.round(answered / total * 100) : 0;
+  document.getElementById('answered-count').textContent = answered;
+  document.getElementById('progress').style.width = percent + '%';
+  document.getElementById('progress-label').textContent = percent + '%';
+}
+
+function startQuiz(size) {
+  if (typeof size === 'number' && Number.isFinite(size) && size > 0) {
+    currentQuizSize = Math.floor(size);
+  }
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('score-panel').classList.remove('show');
+  document.getElementById('quiz-area').classList.remove('hidden');
+
+  const pool = shuffle(ALL_QUESTIONS);
+  currentSet = pool.slice(0, Math.min(currentQuizSize, pool.length));
+  userAnswers = {};
+  quizSubmitted = false;
+
+  document.getElementById('total-count').textContent = currentSet.length;
+  updateProgress();
+  renderQuestions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+
+  currentSet.forEach((q, idx) => {
+    const card = document.createElement('article');
+    card.className = 'question-card';
+    card.id = 'q-' + idx;
+
+    const optsHtml = ['A', 'B', 'C', 'D'].map(key => {
+      if (!q[key]) return '';
+      return `
+        <label class="option" data-q="${idx}" data-opt="${key}">
+          <input type="radio" name="q${idx}" value="${key}" onchange="selectAnswer(${idx}, '${key}')">
+          <span class="opt-label">${key}.</span>
+          <span class="option-text">${escapeHtml(q[key])}</span>
+        </label>`;
+    }).join('');
+
+    card.innerHTML = `
+      <span class="q-num">Câu ${idx + 1}</span>
+      <div class="q-text">${escapeHtml(q.q)}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="feedback" id="fb-${idx}" role="status"></div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectAnswer(idx, chosen) {
+  if (quizSubmitted || Object.prototype.hasOwnProperty.call(userAnswers, idx)) return;
+
+  const q = currentSet[idx];
+  if (!q || !['A', 'B', 'C', 'D'].includes(chosen)) return;
+
+  userAnswers[idx] = chosen;
+  const isCorrect = chosen === q.ans;
+  const card = document.getElementById('q-' + idx);
+  const feedback = document.getElementById('fb-' + idx);
+
+  card.classList.toggle('answered-correct', isCorrect);
+  card.classList.toggle('answered-wrong', !isCorrect);
+
+  card.querySelectorAll('.option').forEach(label => {
+    label.classList.add('disabled');
+    const optionKey = label.dataset.opt;
+    const radio = label.querySelector('input');
+    radio.disabled = true;
+    if (optionKey === q.ans) label.classList.add('correct-opt');
+    if (optionKey === chosen) label.classList.add('selected');
+    if (optionKey === chosen && !isCorrect) label.classList.add('wrong-opt');
+  });
+
+  const explanation = q.expl ? `<div>${escapeHtml(q.expl)}</div>` : '';
+  if (isCorrect) {
+    feedback.className = 'feedback show ok';
+    feedback.innerHTML = `<strong>✓ Chính xác!</strong> ${explanation}`;
+  } else {
+    feedback.className = 'feedback show bad';
+    feedback.innerHTML = `<strong>✗ Chưa chính xác.</strong> Đáp án đúng: <strong>${q.ans}. ${escapeHtml(q[q.ans])}</strong>${explanation}`;
+  }
+
+  updateProgress();
+}
+
+function submitQuiz() {
+  if (!currentSet.length || quizSubmitted) return;
+
+  const total = currentSet.length;
+  const answered = Object.keys(userAnswers).length;
+  if (answered < total) {
+    const proceed = confirm(`Bạn mới trả lời ${answered}/${total} câu. Bạn vẫn muốn nộp bài?`);
+    if (!proceed) return;
+  }
+
+  quizSubmitted = true;
+  let correct = 0;
+  const wrongs = [];
+
+  currentSet.forEach((q, idx) => {
+    const chosen = userAnswers[idx];
+    const card = document.getElementById('q-' + idx);
+
+    if (chosen === q.ans) {
+      correct++;
+      return;
+    }
+
+    wrongs.push({
+      num: idx + 1,
+      q: q.q,
+      chosen: chosen || 'Chưa trả lời',
+      chosenText: chosen ? q[chosen] : '',
+      correct: q.ans,
+      correctText: q[q.ans],
+      expl: q.expl || ''
+    });
+
+    // Khóa các câu bỏ trống và hiển thị đáp án đúng khi xem lại bài.
+    if (card && !chosen) {
+      card.classList.add('answered-wrong');
+      card.querySelectorAll('.option').forEach(label => {
+        label.classList.add('disabled');
+        const radio = label.querySelector('input');
+        radio.disabled = true;
+        if (label.dataset.opt === q.ans) label.classList.add('correct-opt');
+      });
+      const feedback = document.getElementById('fb-' + idx);
+      const explanation = q.expl ? `<div>${escapeHtml(q.expl)}</div>` : '';
+      feedback.className = 'feedback show bad';
+      feedback.innerHTML = `<strong>Chưa trả lời.</strong> Đáp án đúng: <strong>${q.ans}. ${escapeHtml(q[q.ans])}</strong>${explanation}`;
+    }
+  });
+
+  const percent = Math.round(correct / total * 100);
+  document.getElementById('quiz-area').classList.add('hidden');
+  document.getElementById('score-panel').classList.add('show');
+  document.getElementById('score-percent').textContent = percent + '%';
+  document.getElementById('score-correct').textContent = correct;
+  document.getElementById('score-wrong').textContent = total - correct;
+  document.getElementById('score-total').textContent = total;
+
+  const wrongSection = document.getElementById('wrong-section');
+  const wrongList = document.getElementById('wrong-list');
+  if (wrongs.length) {
+    wrongSection.style.display = 'block';
+    wrongList.innerHTML = wrongs.map(w => `
+      <div class="wrong-item">
+        <strong>Câu ${w.num}:</strong> ${escapeHtml(w.q)}
+        <div class="answer-line">Bạn chọn: <strong>${escapeHtml(w.chosen)}${w.chosenText ? '. ' + escapeHtml(w.chosenText) : ''}</strong></div>
+        <div class="answer-line">Đáp án đúng: <strong style="color:var(--success)">${w.correct}. ${escapeHtml(w.correctText)}</strong></div>
+        ${w.expl ? `<div class="explanation">${escapeHtml(w.expl)}</div>` : ''}
+      </div>`).join('');
+  } else {
+    wrongSection.style.display = 'block';
+    wrongList.innerHTML = '<div class="empty-state">Hoàn thành xuất sắc! Bạn đã trả lời đúng tất cả câu hỏi.</div>';
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function reviewQuiz() {
+  if (!currentSet.length) return;
+  document.getElementById('score-panel').classList.remove('show');
+  document.getElementById('quiz-area').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const total = ALL_QUESTIONS.length;
+  document.getElementById('bank-count').textContent = total;
+  document.getElementById('all-count').textContent = total;
+});
+</script>
+</body>
+</html>
