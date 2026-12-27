@@ -176,7 +176,7 @@
         <input type="checkbox" id="shuffle-answers" checked>
         <span>Đảo thứ tự đáp án A–B–C–D mỗi lần trộn đề</span>
       </label>
-      <p class="hint shuffle-setting-hint">Thứ tự câu hỏi luôn được trộn ngẫu nhiên. Bỏ chọn ô trên nếu muốn giữ nguyên vị trí đáp án.</p>
+      <p class="hint shuffle-setting-hint">Đáp án đúng được phân bố cân bằng giữa A–D (chênh lệch tối đa 1 câu); hệ thống ưu tiên đổi vị trí đúng của từng câu so với lượt trước. Bỏ chọn ô trên nếu muốn giữ nguyên vị trí đáp án.</p>
       <p class="hint">Mỗi lượt làm bài không lặp câu hỏi trong cùng một đề. Chọn “Toàn bộ” để luyện đủ ngân hàng câu hỏi.</p>
     </section>
 
@@ -2197,6 +2197,35 @@ let userAnswers = {};
 let currentQuizSize = 60;
 let quizSubmitted = false;
 
+// Lưu vị trí đáp án đúng gần nhất của từng câu trong phiên trình duyệt hiện tại.
+// Dữ liệu này giúp lần trộn tiếp theo ưu tiên chuyển đáp án sang chữ cái khác.
+const QUESTION_INDEX = new Map(ALL_QUESTIONS.map((question, index) => [question, index]));
+let lastCorrectPositions = new Map();
+try {
+  const savedPositions = sessionStorage.getItem('auditQuizLastCorrectPositions');
+  if (savedPositions) {
+    const parsedPositions = JSON.parse(savedPositions);
+    if (Array.isArray(parsedPositions)) {
+      lastCorrectPositions = new Map(parsedPositions.filter(([index, key]) =>
+        Number.isInteger(index) && ['A', 'B', 'C', 'D'].includes(key)
+      ));
+    }
+  }
+} catch (error) {
+  // Nếu trình duyệt chặn sessionStorage, quiz vẫn hoạt động bình thường trong bộ nhớ.
+}
+
+function saveLastCorrectPositions() {
+  try {
+    sessionStorage.setItem(
+      'auditQuizLastCorrectPositions',
+      JSON.stringify([...lastCorrectPositions.entries()])
+    );
+  } catch (error) {
+    // Bỏ qua lỗi lưu trữ; việc trộn và chấm điểm không bị ảnh hưởng.
+  }
+}
+
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -2221,7 +2250,130 @@ function updateProgress() {
   document.getElementById('progress-label').textContent = percent + '%';
 }
 
-function createQuizQuestion(question, shuffleAnswers) {
+// Phân bổ vị trí đáp án đúng sao cho số lượng A/B/C/D trong một đề
+// chênh lệch tối đa 1 câu. Thuật toán luồng cực đại ưu tiên không lặp lại
+// chữ cái đáp án đúng của cùng một câu ở lượt trộn trước.
+function buildBalancedCorrectKeys(questions) {
+  const letters = ['A', 'B', 'C', 'D'];
+  const groupNames = ['A', 'B', 'C', 'D', 'NONE'];
+  const total = questions.length;
+  if (!total) return [];
+
+  const previousKeys = questions.map(question => {
+    const sourceIndex = QUESTION_INDEX.get(question);
+    const previous = lastCorrectPositions.get(sourceIndex);
+    return letters.includes(previous) ? previous : 'NONE';
+  });
+
+  const groups = Object.fromEntries(groupNames.map(name => [name, []]));
+  previousKeys.forEach((previous, questionPosition) => {
+    groups[previous].push(questionPosition);
+  });
+
+  // Chia số lượng vị trí đúng thành các nhóm gần bằng nhau.
+  const baseCount = Math.floor(total / letters.length);
+  const capacities = Object.fromEntries(letters.map(letter => [letter, baseCount]));
+  shuffle(letters).slice(0, total % letters.length).forEach(letter => {
+    capacities[letter] += 1;
+  });
+
+  // Mạng luồng: nguồn -> nhóm đáp án cũ -> chữ cái mới -> đích.
+  // Nhóm A không nối tới cột A, nhóm B không nối tới cột B, v.v.
+  // Vì vậy luồng cực đại sẽ tìm số cách đổi vị trí đúng nhiều nhất có thể.
+  const source = 0;
+  const groupStart = 1;
+  const letterStart = groupStart + groupNames.length;
+  const sink = letterStart + letters.length;
+  const nodeCount = sink + 1;
+  const residual = Array.from({ length: nodeCount }, () => Array(nodeCount).fill(0));
+
+  groupNames.forEach((groupName, groupIndex) => {
+    const groupNode = groupStart + groupIndex;
+    residual[source][groupNode] = groups[groupName].length;
+    letters.forEach((letter, letterIndex) => {
+      if (groupName === 'NONE' || groupName !== letter) {
+        residual[groupNode][letterStart + letterIndex] = total;
+      }
+    });
+  });
+  letters.forEach((letter, letterIndex) => {
+    residual[letterStart + letterIndex][sink] = capacities[letter];
+  });
+
+  const initialCapacity = residual.map(row => [...row]);
+
+  // Edmonds–Karp trên mạng nhỏ (tối đa 11 đỉnh), có xáo thứ tự duyệt
+  // để kết quả không cố định giữa các lần trộn.
+  while (true) {
+    const parent = Array(nodeCount).fill(-1);
+    parent[source] = source;
+    const queue = [source];
+
+    for (let head = 0; head < queue.length && parent[sink] === -1; head++) {
+      const node = queue[head];
+      for (const nextNode of shuffle(Array.from({ length: nodeCount }, (_, index) => index))) {
+        if (parent[nextNode] === -1 && residual[node][nextNode] > 0) {
+          parent[nextNode] = node;
+          queue.push(nextNode);
+          if (nextNode === sink) break;
+        }
+      }
+    }
+
+    if (parent[sink] === -1) break;
+
+    let amount = Infinity;
+    for (let node = sink; node !== source; node = parent[node]) {
+      amount = Math.min(amount, residual[parent[node]][node]);
+    }
+    for (let node = sink; node !== source; node = parent[node]) {
+      const previousNode = parent[node];
+      residual[previousNode][node] -= amount;
+      residual[node][previousNode] += amount;
+    }
+  }
+
+  const assigned = Array(total).fill(null);
+  const remainingByGroup = Object.fromEntries(
+    groupNames.map(name => [name, shuffle([...groups[name]])])
+  );
+
+  // Gán trước tất cả câu có thể đổi sang chữ cái khác.
+  groupNames.forEach((groupName, groupIndex) => {
+    const groupNode = groupStart + groupIndex;
+    letters.forEach((letter, letterIndex) => {
+      const letterNode = letterStart + letterIndex;
+      const amount = initialCapacity[groupNode][letterNode] - residual[groupNode][letterNode];
+      for (let i = 0; i < amount; i++) {
+        const questionPosition = remainingByGroup[groupName].pop();
+        if (questionPosition !== undefined) assigned[questionPosition] = letter;
+      }
+    });
+  });
+
+  // Chỉ những trường hợp không thể tránh lặp mới được dùng lại chữ cái cũ.
+  const unassigned = shuffle(assigned
+    .map((letter, index) => letter === null ? index : -1)
+    .filter(index => index >= 0));
+  const remainingCapacity = Object.fromEntries(letters.map(letter => {
+    const used = assigned.filter(value => value === letter).length;
+    return [letter, capacities[letter] - used];
+  }));
+
+  unassigned.forEach(questionPosition => {
+    const previous = previousKeys[questionPosition];
+    const available = letters.filter(letter => remainingCapacity[letter] > 0);
+    const differentFromPrevious = available.filter(letter => letter !== previous);
+    const candidates = differentFromPrevious.length ? differentFromPrevious : available;
+    const chosenLetter = shuffle(candidates)[0];
+    assigned[questionPosition] = chosenLetter;
+    remainingCapacity[chosenLetter] -= 1;
+  });
+
+  return assigned;
+}
+
+function createQuizQuestion(question, shuffleAnswers, targetCorrectKey) {
   // Sao chép câu hỏi để không làm thay đổi ngân hàng câu hỏi gốc.
   const quizQuestion = { ...question };
   if (!shuffleAnswers) return quizQuestion;
@@ -2230,29 +2382,25 @@ function createQuizQuestion(question, shuffleAnswers) {
     Object.prototype.hasOwnProperty.call(question, key) &&
     question[key] !== undefined && question[key] !== null && String(question[key]).trim() !== ''
   );
-
   if (optionKeys.length < 2) return quizQuestion;
 
-  // Trộn nội dung đáp án và mang theo cờ nhận diện đáp án đúng.
-  const shuffledOptions = shuffle(optionKeys.map(key => ({
-    text: question[key],
-    isCorrect: key === question.ans
-  })));
+  const displayKeys = ['A', 'B', 'C', 'D'].slice(0, optionKeys.length);
+  const correctText = question[question.ans];
+  const correctKey = displayKeys.includes(targetCorrectKey)
+    ? targetCorrectKey
+    : shuffle(displayKeys)[0];
+  const distractors = shuffle(optionKeys
+    .filter(key => key !== question.ans)
+    .map(key => question[key]));
 
-  ['A', 'B', 'C', 'D'].forEach((key, index) => {
-    if (index < shuffledOptions.length) {
-      quizQuestion[key] = shuffledOptions[index].text;
-    } else {
-      delete quizQuestion[key];
-    }
+  let distractorIndex = 0;
+  displayKeys.forEach(key => {
+    quizQuestion[key] = key === correctKey ? correctText : distractors[distractorIndex++];
   });
+  ['A', 'B', 'C', 'D'].slice(displayKeys.length).forEach(key => delete quizQuestion[key]);
 
-  // Cập nhật mã đáp án đúng theo vị trí mới để chấm điểm chính xác.
-  const correctIndex = shuffledOptions.findIndex(option => option.isCorrect);
-  if (correctIndex !== -1) {
-    quizQuestion.ans = ['A', 'B', 'C', 'D'][correctIndex];
-  }
-
+  // Đáp án đúng được gán theo vị trí cân bằng đã phân bổ ở trên.
+  quizQuestion.ans = correctKey;
   return quizQuestion;
 }
 
@@ -2268,7 +2416,21 @@ function startQuiz(size) {
   const pool = shuffle(ALL_QUESTIONS);
   const selectedQuestions = pool.slice(0, Math.min(currentQuizSize, pool.length));
   const shuffleAnswers = document.getElementById('shuffle-answers')?.checked ?? true;
-  currentSet = selectedQuestions.map(question => createQuizQuestion(question, shuffleAnswers));
+
+  if (shuffleAnswers) {
+    const balancedCorrectKeys = buildBalancedCorrectKeys(selectedQuestions);
+    currentSet = selectedQuestions.map((question, index) => {
+      const quizQuestion = createQuizQuestion(question, true, balancedCorrectKeys[index]);
+      const sourceIndex = QUESTION_INDEX.get(question);
+      if (Number.isInteger(sourceIndex)) {
+        lastCorrectPositions.set(sourceIndex, quizQuestion.ans);
+      }
+      return quizQuestion;
+    });
+    saveLastCorrectPositions();
+  } else {
+    currentSet = selectedQuestions.map(question => createQuizQuestion(question, false));
+  }
   userAnswers = {};
   quizSubmitted = false;
 
