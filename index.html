@@ -155,20 +155,20 @@
     <section id="start-screen" class="start-screen">
       <h2>Sẵn sàng ôn tập?</h2>
       <p>Chọn số câu cho mỗi lượt làm bài. Hệ thống sẽ chọn ngẫu nhiên từ ngân hàng câu hỏi. Khi chọn đáp án, kết quả đúng/sai và giải thích sẽ hiển thị ngay. Sau khi nộp bài, bạn có thể xem điểm tổng và rà soát các câu chưa đúng.</p>
-      <div class="bank-stat"><strong id="bank-count">178</strong><span>câu hỏi trong ngân hàng</span></div>
+      <div class="bank-stat"><strong id="bank-count">219</strong><span>câu hỏi trong ngân hàng</span></div>
       <div class="quiz-size-options">
-        <button class="btn-outline size-btn" onclick="startQuiz(15)"><span class="size-number">15</span><span class="size-caption">câu · nhanh</span></button>
-        <button class="btn-outline size-btn" onclick="startQuiz(30)"><span class="size-number">30</span><span class="size-caption">câu · vừa</span></button>
-        <button class="btn-primary size-btn" onclick="startQuiz(45)"><span class="size-number">45</span><span class="size-caption">câu · đầy đủ</span></button>
-        <button class="btn-outline size-btn" onclick="startQuiz(70)"><span class="size-number">70</span><span class="size-caption">câu · chuyên sâu</span></button>
-        <button class="btn-outline size-btn" onclick="startQuiz(ALL_QUESTIONS.length)"><span class="size-number" id="all-count">178</span><span class="size-caption">câu · toàn bộ</span></button>
+        <button class="btn-outline size-btn" onclick="startQuiz(20)"><span class="size-number">20</span><span class="size-caption">câu · nhanh</span></button>
+        <button class="btn-outline size-btn" onclick="startQuiz(40)"><span class="size-number">40</span><span class="size-caption">câu · vừa</span></button>
+        <button class="btn-primary size-btn" onclick="startQuiz(60)"><span class="size-number">60</span><span class="size-caption">câu · đầy đủ</span></button>
+        <button class="btn-outline size-btn" onclick="startQuiz(100)"><span class="size-number">100</span><span class="size-caption">câu · chuyên sâu</span></button>
+        <button class="btn-outline size-btn" onclick="startQuiz(ALL_QUESTIONS.length)"><span class="size-number" id="all-count">219</span><span class="size-caption">câu · toàn bộ</span></button>
       </div>
       <p class="hint">Mỗi lượt làm bài không lặp câu hỏi trong cùng một đề. Chọn “Toàn bộ” để luyện đủ ngân hàng câu hỏi.</p>
     </section>
 
     <section id="quiz-area" class="hidden">
       <div class="toolbar">
-        <div class="info">Đã trả lời <strong id="answered-count">0</strong> / <strong id="total-count">45</strong> câu</div>
+        <div class="info">Đã trả lời <strong id="answered-count">0</strong> / <strong id="total-count">60</strong> câu</div>
         <div class="toolbar-actions">
           <button class="btn-outline" onclick="startQuiz()">↻ Đề mới</button>
           <button class="btn-success" onclick="submitQuiz()">✓ Nộp bài &amp; chấm điểm</button>
@@ -1593,7 +1593,7 @@ const ALL_QUESTIONS = [
   },
   {
     "q": "Công thức nào trong Excel giúp xác định một giá trị có bị trùng lặp trong cột A hay không?",
-    "A": "=COUNTIF(A:A, A2) \u003e 1",
+    "A": "=COUNTIF(A:A, A2) > 1",
     "B": "=SUM(A:A)",
     "C": "=AVERAGE(A:A)",
     "D": "=MIN(A:A)",
@@ -1656,7 +1656,7 @@ const ALL_QUESTIONS = [
   },
   {
     "q": "Để lọc ra 10 khách hàng có dư nợ lớn nhất trong Excel, KTV có thể dùng:",
-    "A": "Tính năng Filter -\u003e Top 10 hoặc sắp xếp Sort Descending",
+    "A": "Tính năng Filter -> Top 10 hoặc sắp xếp Sort Descending",
     "B": "Dùng hàm SUM",
     "C": "Dùng hàm AVERAGE",
     "D": "Dùng hàm COUNT",
@@ -1724,7 +1724,7 @@ const ALL_QUESTIONS = [
     "C": "Tính tổng nợ vay",
     "D": "Đếm số lượng hóa đơn",
     "ans": "A",
-    "expl": "Z-score \u003e 3 hoặc \u003c -3 là tiêu chuẩn vàng để xác định điểm dữ liệu dị biệt rủi ro."
+    "expl": "Z-score > 3 hoặc < -3 là tiêu chuẩn vàng để xác định điểm dữ liệu dị biệt rủi ro."
   },
   {
     "q": "Tính năng 'Group By' trong Power Query giúp KTV:",
@@ -1764,9 +1764,9 @@ const ALL_QUESTIONS = [
   },
   {
     "q": "Để tạo một Pivot Table trong Excel, bước đầu tiên KTV cần làm là:",
-    "A": "Chọn vùng dữ liệu nguồn và vào Insert -\u003e Pivot Table",
-    "B": "Vào File -\u003e Print",
-    "C": "Vào Review -\u003e Track Changes",
+    "A": "Chọn vùng dữ liệu nguồn và vào Insert -> Pivot Table",
+    "B": "Vào File -> Print",
+    "C": "Vào Review -> Track Changes",
     "D": "Nối mạng internet",
     "ans": "A",
     "expl": "Thao tác khởi tạo Pivot Table tiêu chuẩn trên thanh Ribbon của Excel."
@@ -1806,12 +1806,381 @@ const ALL_QUESTIONS = [
     "D": "Xóa toàn bộ ổ đĩa",
     "ans": "A",
     "expl": "Cung cấp trọn bộ công cụ làm sạch, chuẩn hóa và biến đổi dữ liệu (Data Transformation) trước khi nạp vào phân tích."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 1: Trong lĩnh vực kiểm toán hiện đại, việc sử dụng các công cụ và phần mềm phân tích dữ liệu đã trở thành yếu tố cốt lõi để nâng cao điều gì?",
+    "A": "Khối lượng công việc thủ công.",
+    "B": "Thời gian hoàn thành cuộc kiểm toán.",
+    "C": "Hiệu quả, độ chính xác và khả năng phát hiện rủi ro.",
+    "D": "Số lượng kiểm toán viên cần thiết cho mỗi cuộc kiểm toán.",
+    "ans": "C",
+    "expl": "Ứng dụng phân tích dữ liệu nâng cao hiệu quả, độ chính xác và khả năng phát hiện rủi ro kiểm toán."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 2: Ứng dụng nào sau đây KHÔNG được đề cập là một trong các ứng dụng chính của Python trong kiểm toán?",
+    "A": "Tự động hóa quy trình.",
+    "B": "Phân tích dữ liệu lớn.",
+    "C": "Xây dựng phần cứng cho hệ thống kiểm toán.",
+    "D": "Phát hiện rủi ro và bất thường.",
+    "ans": "C",
+    "expl": "Python là ngôn ngữ phần mềm, không sử dụng để xây dựng phần cứng hệ thống."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 4: Nhược điểm của ngôn ngữ R so với Python được đề cập trong văn bản là gì?",
+    "A": "Ít thư viện hỗ trợ cho phân tích thống kê.",
+    "B": "Khả năng xử lý tập dữ liệu phức tạp kém.",
+    "C": "Đòi hỏi kỹ năng lập trình và thời gian học tập ban đầu lâu hơn.",
+    "D": "Không thể trực quan hóa dữ liệu.",
+    "ans": "C",
+    "expl": "Cú pháp của R đòi hỏi thời gian làm quen và kỹ năng lập trình chuyên sâu hơn ban đầu."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 5: Chức năng nào của ACL Analytics giúp tiết kiệm thời gian bằng cách lập kịch bản (script) để xử lý các công việc lặp lại?",
+    "A": "Phân tích tập dữ liệu lớn.",
+    "B": "Tuân thủ quy định.",
+    "C": "Tự động hóa.",
+    "D": "Phát hiện rủi ro.",
+    "ans": "C",
+    "expl": "ACL Scripting giúp tự động hóa toàn bộ quy trình phân tích dữ liệu định kỳ."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 6: Ưu điểm chính của CaseWare IDEA về khả năng nhập và tích hợp dữ liệu là gì?",
+    "A": "Chỉ giới hạn ở các tệp văn bản thô (.txt).",
+    "B": "Hỗ trợ nhập dữ liệu đa dạng từ Excel, CSV, TXT, hệ thống ERP (SAP, Oracle) và cơ sở dữ liệu SQL/ODBC.",
+    "C": "Chỉ có thể nhập dữ liệu từ các hệ thống kế toán chuyên biệt.",
+    "D": "Yêu cầu chuyển đổi dữ liệu thủ công trước khi nhập.",
+    "ans": "B",
+    "expl": "CaseWare IDEA có khả năng kết nối đa dạng nguồn dữ liệu từ các hệ thống quản trị ERP đến database."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 7: Tính năng nào của Tableau giúp kiểm toán viên hiểu rõ hơn về dữ liệu và phát hiện những bất thường hoặc xu hướng quan trọng thông qua biểu đồ và báo cáo tương tác?",
+    "A": "Khả năng lưu trữ dữ liệu không giới hạn.",
+    "B": "Tích hợp dữ liệu từ nhiều nguồn khác nhau và tạo ra các bảng biểu, đồ thị tương tác.",
+    "C": "Thực hiện kiểm toán 100% dữ liệu một cách tự động.",
+    "D": "Chỉ dùng để xuất báo cáo dạng văn bản.",
+    "ans": "B",
+    "expl": "Tableau mạnh về trực quan hóa dữ liệu tương tác từ nhiều nguồn."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 8: Công cụ nào của Microsoft Power BI giúp chuyển đổi dữ liệu thô thành các biểu đồ, bảng điều khiển dễ hiểu và cập nhật báo cáo theo thời gian thực?",
+    "A": "PowerPoint.",
+    "B": "Microsoft Word.",
+    "C": "Các công cụ phân tích và trực quan hóa dữ liệu (như dashboard và report).",
+    "D": "Outlook.",
+    "ans": "C",
+    "expl": "Power BI cung cấp Dashboard và Report tương tác theo thời gian thực."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 9: Lợi ích chính của Alteryx trong kiểm toán là gì, liên quan đến việc xử lý dữ liệu từ nhiều nguồn khác nhau?",
+    "A": "Chỉ tập trung vào việc tạo các báo cáo tài chính tiêu chuẩn.",
+    "B": "Đòi hỏi kỹ năng lập trình nâng cao để sử dụng hiệu quả.",
+    "C": "Tự động hóa việc thu thập, làm sạch và chuẩn hóa dữ liệu từ nhiều nguồn khác nhau.",
+    "D": "Chỉ có thể phân tích các tập dữ liệu nhỏ.",
+    "ans": "C",
+    "expl": "Alteryx tối ưu hóa quy trình ETL (Extract, Transform, Load) tự động không cần lập trình phức tạp."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 10: KNIME Analytics Platform được mô tả là nền tảng mã nguồn mở và miễn phí, điều này mang lại lợi ích gì cho các tổ chức kiểm toán?",
+    "A": "Yêu cầu chi phí đầu tư ban đầu cao.",
+    "B": "Giới hạn khả năng tích hợp với các công cụ khác.",
+    "C": "Giúp tiết kiệm thời gian và chi phí, tối ưu hóa quy trình kiểm toán.",
+    "D": "Chỉ có thể chạy trên một hệ điều hành cụ thể.",
+    "ans": "C",
+    "expl": "KNIME giúp tối ưu chi phí do là công cụ mã nguồn mở linh hoạt."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 11: Thành phần nào của UiPath cho phép quản lý và giám sát robot từ xa, lên lịch và điều phối chương trình tự động?",
+    "A": "UiPath Studio.",
+    "B": "UiPath Robot.",
+    "C": "UiPath Orchestrator.",
+    "D": "UiPath Explorer.",
+    "ans": "C",
+    "expl": "UiPath Orchestrator quản lý, điều phối và giám sát tập trung các RPA Robot."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 12: Chức năng 'Khám phá dữ liệu thông minh (Data Discovery)' của IBM Watson Analytics có ý nghĩa gì trong kiểm toán?",
+    "A": "Chỉ đơn thuần tổng hợp dữ liệu từ các báo cáo.",
+    "B": "Giúp tự động phân tích dữ liệu, tìm ra xu hướng và mẫu dữ liệu quan trọng mà không cần kỹ năng lập trình nâng cao.",
+    "C": "Chỉ sử dụng để tạo các biểu đồ đơn giản.",
+    "D": "Yêu cầu kiểm toán viên phải viết thuật toán phức tạp.",
+    "ans": "B",
+    "expl": "IBM Watson ứng dụng AI để gợi ý insight và xu hướng tự động."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 13: Tại sao Excel được coi là sự lựa chọn hàng đầu trong nhiều tổ chức kiểm toán dù không phải công cụ chuyên sâu như ACL hay IDEA?",
+    "A": "Vì nó có khả năng xử lý dữ liệu cực lớn tốt hơn các phần mềm chuyên dụng.",
+    "B": "Vì nó là phần mềm chuyên dụng được thiết kế riêng cho kiểm toán.",
+    "C": "Vì giao diện thân thiện, tính linh hoạt cao và tích hợp dễ dàng.",
+    "D": "Vì nó yêu cầu kỹ năng lập trình phức tạp để sử dụng.",
+    "ans": "C",
+    "expl": "Excel phổ biến nhờ tính linh hoạt, giao diện quen thuộc và dễ tiếp cận."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 14: Khi sử dụng Excel, việc nào sau đây giúp giảm thiểu sai sót do con người và đảm bảo kết quả phân tích chính xác và đáng tin cậy?",
+    "A": "Nhập dữ liệu thủ công vào từng ô riêng lẻ.",
+    "B": "Sử dụng các hàm và công thức của Excel.",
+    "C": "Tránh kiểm tra và đối chiếu dữ liệu đầu vào thường xuyên.",
+    "D": "Chỉ làm việc với các tệp dữ liệu có dung lượng rất lớn.",
+    "ans": "B",
+    "expl": "Sử dụng hàm/công thức tự động hạn chế thao tác thủ công dễ gây ra lỗi."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 19: Lợi ích nào của Tableau trong kiểm toán được thể hiện qua việc tự động hóa nhiều công đoạn phân tích dữ liệu, giúp kiểm toán viên tập trung vào việc đánh giá và ra quyết định?",
+    "A": "Giảm thiểu sai sót.",
+    "B": "Tăng hiệu quả và tiết kiệm thời gian.",
+    "C": "Cải thiện giao tiếp với khách hàng.",
+    "D": "Yêu cầu kỹ năng phân tích dữ liệu.",
+    "ans": "B",
+    "expl": "Tự động hóa luồng phân tích giúp KTV tiết kiệm thời gian và nâng cao năng suất."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 21: Lợi ích nào của Alteryx giúp kiểm toán viên phân tích toàn bộ dữ liệu thay vì chỉ mẫu nhỏ, từ đó tăng độ chính xác và đáng tin cậy?",
+    "A": "Tiết kiệm thời gian.",
+    "B": "Phát hiện rủi ro chính xác.",
+    "C": "Dễ sử dụng.",
+    "D": "Khả năng tích hợp cao.",
+    "ans": "B",
+    "expl": "Kiểm tra 100% dữ liệu giúp phát hiện rủi ro triệt để hơn so với lấy mẫu."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 22: Đặc điểm nào của KNIME Analytics Platform cho phép nó kết nối với nhiều hệ thống và công cụ khác nhau như Excel, Tableau, Power BI, SAP?",
+    "A": "Giao diện trực quan.",
+    "B": "Xử lý dữ liệu lớn.",
+    "C": "Tích hợp nhiều công cụ.",
+    "D": "Mã nguồn mở và miễn phí.",
+    "ans": "C",
+    "expl": "KNIME có hệ thống Connector phong phú kết nối đa nền tảng."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 23: Ứng dụng nào của UiPath trong kiểm toán giúp so sánh dữ liệu với kỳ trước để phát hiện giao dịch gian lận hoặc áp dụng thuật toán Benford's Law để kiểm tra độ chính xác?",
+    "A": "Thu thập và xử lý dữ liệu kiểm toán.",
+    "B": "Tự động hóa kiểm tra hóa đơn, hợp đồng.",
+    "C": "Kiểm tra giao dịch bất thường.",
+    "D": "Xuất báo cáo kiểm toán tự động.",
+    "ans": "C",
+    "expl": "RPA chạy kiểm tra tự động các giao dịch ngoại lệ và vi phạm quy luật Benford."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 27: R cung cấp cái nhìn tổng quan bằng biểu đồ, biểu đồ xu hướng hoặc phân phối thông qua khả năng nào?",
+    "A": "Xử lý dữ liệu lớn.",
+    "B": "Phát hiện giao dịch bất thường.",
+    "C": "Trực quan hóa dữ liệu.",
+    "D": "Tự động hóa báo cáo.",
+    "ans": "C",
+    "expl": "R nổi tiếng với gói ggplot2 chuyên nghiệp về trực quan hóa dữ liệu."
+  },
+  {
+    "q": "CHƯƠNG 1 - Câu 29: Mặc dù có chi phí cao và yêu cầu đào tạo, CaseWare IDEA vẫn là lựa chọn hàng đầu cho các tổ chức kiểm toán chuyên nghiệp nhờ vào điều gì?",
+    "A": "Sự đơn giản trong giao diện người dùng, không cần đào tạo.",
+    "B": "Khả năng xử lý dữ liệu lớn và cung cấp các phân tích chi tiết.",
+    "C": "Tập trung vào các tác vụ kiểm toán thủ công.",
+    "D": "Khả năng tích hợp hạn chế với các hệ thống ERP.",
+    "ans": "B",
+    "expl": "IDEA xử lý dữ liệu lớn mượt mà và tích hợp sẵn nhiều hàm kiểm toán chuyên sâu."
+  },
+  {
+    "q": "CHƯƠNG 2 - Câu 6: Kiểm toán viên có thể thu thập bằng chứng kiểm toán bằng cách nào?",
+    "A": "Quan sát và xác nhận từ bên ngoài",
+    "B": "Thực hiện lại, tính toán lại, kiểm tra tài liệu",
+    "C": "Thủ tục phân tích và điều tra",
+    "D": "Tất cả các phương pháp trên",
+    "ans": "D",
+    "expl": "KTV phối hợp linh hoạt các kỹ thuật thu thập bằng chứng kiểm toán tiêu chuẩn."
+  },
+  {
+    "q": "CHƯƠNG 2 - Câu 7: Lợi ích chính của công nghệ phân tích dữ liệu trong kiểm toán là gì?",
+    "A": "Giảm thiểu sai sót và tăng tính chính xác",
+    "B": "Thay thế hoàn toàn xét đoán chuyên môn của kiểm toán viên",
+    "C": "Giúp kiểm toán viên thực hiện kiểm toán mà không cần thu thập bằng chứng",
+    "D": "Loại bỏ hoàn toàn gian lận tài chính",
+    "ans": "A",
+    "expl": "ADA giúp phát hiện lỗi sai và nâng cao tính chính xác của cuộc kiểm toán."
+  },
+  {
+    "q": "CHƯƠNG 2 - Câu 8: Tài liệu nào có độ tin cậy cao nhất trong kiểm toán?",
+    "A": "Tài liệu gốc",
+    "B": "Tài liệu đã qua số hóa",
+    "C": "Bản sao được gửi qua email",
+    "D": "Báo cáo do nhân viên đơn vị cung cấp",
+    "ans": "A",
+    "expl": "Theo ISA 500, tài liệu gốc có độ tin cậy cao hơn tài liệu số hóa hay bản sao."
+  },
+  {
+    "q": "CHƯƠNG 2 - Câu 9: Khi phân tích dữ liệu, kiểm toán viên cần thực hiện bước nào trước tiên?",
+    "A": "Xác định mục tiêu kiểm toán",
+    "B": "Thu thập và chuẩn bị dữ liệu",
+    "C": "Thực hiện phân tích dữ liệu",
+    "D": "Đánh giá kết quả phân tích",
+    "ans": "A",
+    "expl": "Xác định rõ mục tiêu kiểm toán là bước đầu tiên trong quy trình 5 bước ADA."
+  },
+  {
+    "q": "CHƯƠNG 2 - Câu 10: Khi nào kiểm toán viên cần đánh giá lại độ tin cậy của dữ liệu?",
+    "A": "Khi dữ liệu có dấu hiệu sai sót hoặc không nhất quán",
+    "B": "Khi dữ liệu có nguồn gốc từ hệ thống nội bộ của đơn vị",
+    "C": "Khi dữ liệu được kiểm tra bởi kiểm toán viên nội bộ",
+    "D": "Khi dữ liệu được lấy từ hệ thống ERP",
+    "ans": "A",
+    "expl": "Sự bất thường hoặc không nhất quán yêu cầu KTV truy xuất lại nguồn gốc dữ liệu."
+  },
+  {
+    "q": "CHƯƠNG 2 - Câu 12: Một trong những rủi ro lớn nhất khi sử dụng dữ liệu từ hệ thống CNTT là gì?",
+    "A": "Dữ liệu có thể bị thay đổi mà không để lại dấu vết",
+    "B": "Hệ thống không thể xử lý lượng lớn dữ liệu",
+    "C": "Kiểm toán viên không thể truy cập vào hệ thống",
+    "D": "Dữ liệu nội bộ luôn đáng tin cậy",
+    "ans": "A",
+    "expl": "Rủi ro ghi đè/chỉnh sửa dữ liệu trực tiếp trong DB mà không qua Audit Trail."
+  },
+  {
+    "q": "CHƯƠNG 2 - Câu 13: Quy trình phân tích dữ liệu kiểm toán bao gồm bước nào sau đây?",
+    "A": "Xác định mục tiêu, thiết kế phân tích, thu thập dữ liệu, phân tích và đánh giá kết quả",
+    "B": "Chạy phần mềm phân tích và lập báo cáo",
+    "C": "Sử dụng các công cụ phân tích dữ liệu hiện đại",
+    "D": "Phỏng vấn các nhân viên kế toán của đơn vị",
+    "ans": "A",
+    "expl": "Quy trình ADA chuẩn gồm 5 bước bài bản."
+  },
+  {
+    "q": "CHƯƠNG 2 - Câu 15: Một dữ liệu có thể bị loại bỏ ngay lập tức khi nào?",
+    "A": "Khi có dấu hiệu rõ ràng về sai lệch hoặc thiếu độ tin cậy",
+    "B": "Khi dữ liệu đến từ hệ thống ERP",
+    "C": "Khi dữ liệu có liên quan đến một thủ tục kiểm toán",
+    "D": "Khi dữ liệu đã được kiểm toán viên nội bộ xem xét",
+    "ans": "A",
+    "expl": "Dữ liệu sai lệch nặng không thể dùng làm bằng chứng kiểm toán hợp lệ."
+  },
+  {
+    "q": "CHƯƠNG 3 - Câu 11: Kiểm toán viên có thể kiểm tra tính hiệu quả của hệ thống phê duyệt đơn hàng bằng cách:",
+    "A": "Phỏng vấn nhân viên bán hàng",
+    "B": "Đối chiếu dữ liệu đơn hàng với dữ liệu phê duyệt",
+    "C": "Xem xét các giao dịch không liên quan",
+    "D": "Dựa trên kinh nghiệm cá nhân",
+    "ans": "B",
+    "expl": "Thực hiện khớp nối (matching) dữ liệu phê duyệt thực tế với quy định thẩm quyền."
+  },
+  {
+    "q": "CHƯƠNG 3 - Câu 12: Khi kiểm toán số dư tài khoản trên sổ tổng hợp, kiểm toán viên cần chú ý đến:",
+    "A": "Chỉ các tài khoản có giá trị lớn nhất",
+    "B": "Các tài khoản có thay đổi bất thường so với năm trước",
+    "C": "Chỉ các tài khoản có thay đổi dưới 5%",
+    "D": "Các tài khoản đã được kiểm toán nội bộ xác nhận",
+    "ans": "B",
+    "expl": "Biến động bất thường chứa đựng rủi ro sai sót trọng yếu cao."
+  },
+  {
+    "q": "CHƯƠNG 3 - Câu 13: Hạn mức tín dụng của khách hàng trong kiểm toán có thể được kiểm tra bằng cách:",
+    "A": "Đối chiếu hạn mức tín dụng với tổng nợ phải thu",
+    "B": "Xác minh tất cả các giao dịch tín dụng",
+    "C": "Xóa bỏ các giao dịch quá hạn",
+    "D": "Phỏng vấn khách hàng",
+    "ans": "A",
+    "expl": "So sánh dư nợ thực tế với Hạn mức tín dụng phê duyệt để tìm ngoại lệ vượt trần."
+  },
+  {
+    "q": "CHƯƠNG 4 - Câu 17: Khi kiểm toán các khoản vay, rủi ro nào có thể xảy ra?",
+    "A": "Khoản vay không có tài sản thế chấp",
+    "B": "Ghi nhận sai lãi suất khoản vay",
+    "C": "Khoản vay đã thanh toán nhưng vẫn hiển thị số dư",
+    "D": "Tất cả các đáp án trên",
+    "ans": "D",
+    "expl": "Rủi ro về tính chính xác và nghĩa vụ của các khoản nợ vay."
+  },
+  {
+    "q": "CHƯƠNG 4 - Câu 18: Để phát hiện rủi ro gian lận trong các khoản vay, kiểm toán viên có thể:",
+    "A": "So sánh danh sách khách hàng vay với nhân viên công ty",
+    "B": "Kiểm tra tài khoản có số dư âm",
+    "C": "Đánh giá mức lãi suất so với chuẩn thị trường",
+    "D": "Cả ba đáp án trên",
+    "ans": "D",
+    "expl": "Các kỹ thuật phát hiện tín dụng ưu ái hoặc cho vay khống."
+  },
+  {
+    "q": "CHƯƠNG 4 - Câu 20: Trong kiểm toán chu trình mua hàng, nếu một công ty có số lượng giao dịch với một nhà cung cấp tăng đột biến nhưng tổng giá trị vẫn giữ nguyên, điều này có thể là dấu hiệu của:",
+    "A": "Nhà cung cấp giảm giá sản phẩm",
+    "B": "Công ty chia nhỏ hóa đơn để tránh mức phê duyệt",
+    "C": "Công ty mở rộng hợp tác với nhà cung cấp",
+    "D": "Hệ thống kế toán tự động thay đổi cách ghi nhận giao dịch",
+    "ans": "B",
+    "expl": "Hành vi lách hạn mức phê duyệt (splitting invoices)."
+  },
+  {
+    "q": "CHƯƠNG 4 - Câu 37: Hoạt động nào sau đây KHÔNG thuộc phân tích dữ liệu trong kiểm toán lương và các khoản trích theo lương?",
+    "A": "Tổng hợp/Phân loại mức lương.",
+    "B": "Kiểm tra tính hợp lý các yếu tố.",
+    "C": "Kiểm tra khoảng trống và trùng lặp.",
+    "D": "Phân tích chi phí sản xuất.",
+    "ans": "D",
+    "expl": "Phân tích chi phí sản xuất thuộc phần hành tính giá thành."
+  },
+  {
+    "q": "CHƯƠNG 4 - Câu 38: Mục đích của việc kiểm tra rửa tiền trong kiểm toán các khoản đầu tư là gì?",
+    "A": "Để xác định mức lãi suất hoặc số tiền bất thường.",
+    "B": "Để phát hiện các khoản đầu tư có giá trị âm.",
+    "C": "Để phát hiện hành vi che giấu nguồn tiền bất hợp pháp.",
+    "D": "Để xác định tài khoản có bảng sao kê bị ẩn.",
+    "ans": "C",
+    "expl": "Kiểm tra tuân thủ chống rửa tiền (AML) trong hoạt động đầu tư tài chính."
+  },
+  {
+    "q": "CHƯƠNG 5 - Câu 5: Chức năng Merge Queries trong Power Query được dùng để làm gì?",
+    "A": "Gộp dữ liệu theo chiều dọc",
+    "B": "Kết hợp dữ liệu từ nhiều bảng dựa trên cột chung",
+    "C": "Xóa dữ liệu trùng lặp",
+    "D": "Tính tổng giao dịch",
+    "ans": "B",
+    "expl": "Merge Queries hoạt động tương tự như SQL JOIN dựa trên khóa chung."
+  },
+  {
+    "q": "CHƯƠNG 5 - Câu 6: Power Query có thể xử lý dữ liệu từ nguồn nào sau đây?",
+    "A": "Chỉ từ Excel",
+    "B": "Excel, CSV, SQL",
+    "C": "Chỉ từ CSV",
+    "D": "Chỉ từ Web",
+    "ans": "B",
+    "expl": "Power Query hỗ trợ đa dạng connector dữ liệu."
+  },
+  {
+    "q": "CHƯƠNG 5 - Câu 8: Thư viện nào trong Python phù hợp để vẽ biểu đồ phân tán minh họa ngoại lệ?",
+    "A": "NumPy",
+    "B": "Matplotlib",
+    "C": "Pandas",
+    "D": "Scikit-learn",
+    "ans": "B",
+    "expl": "Matplotlib (kết hợp Seaborn) là thư viện vẽ biểu đồ phân tán Scatter plot chuẩn."
+  },
+  {
+    "q": "CHƯƠNG 5 - Câu 40: Để xác định các giao dịch ngoại lệ trong Excel, bạn có thể sử dụng phương pháp nào sau đây?",
+    "A": "Sử dụng hàm AVERAGE và STDEV để tính toán ngưỡng ngoại lệ.",
+    "B": "Sử dụng Conditional Formatting để đánh dấu các giá trị lớn hơn hoặc nhỏ hơn một ngưỡng nhất định.",
+    "C": "Sử dụng biểu đồ để trực quan hóa dữ liệu và xác định các điểm nằm ngoài phạm vi thông thường.",
+    "D": "Tất cả các phương pháp trên.",
+    "ans": "D",
+    "expl": "Phối hợp công thức thống kê, quy tắc định dạng và biểu đồ trực quan."
+  },
+  {
+    "q": "CHƯƠNG 5 - Câu 41: Hàm nào trong Excel được sử dụng để tìm giá trị lớn nhất trong một tập dữ liệu?",
+    "A": "MIN",
+    "B": "MAX",
+    "C": "LARGE",
+    "D": "TOP",
+    "ans": "B",
+    "expl": "Hàm MAX trả về giá trị lớn nhất."
+  },
+  {
+    "q": "CHƯƠNG 5 - Câu 45: Công cụ nào trong Excel cho phép bạn tạo biểu đồ từ dữ liệu?",
+    "A": "Pivot Table",
+    "B": "Conditional Formatting",
+    "C": "Charts",
+    "D": "Data Validation",
+    "ans": "C",
+    "expl": "Charts (Insert -> Charts) phục vụ vẽ biểu đồ."
   }
 ];
 
 let currentSet = [];
 let userAnswers = {};
-let currentQuizSize = 45;
+let currentQuizSize = 60;
 let quizSubmitted = false;
 
 function shuffle(arr) {
