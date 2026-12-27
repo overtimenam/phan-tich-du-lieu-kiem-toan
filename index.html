@@ -2262,12 +2262,12 @@ function updateProgress() {
   document.getElementById('progress-label').textContent = percent + '%';
 }
 
-// Phân bổ vị trí đáp án đúng sao cho số lượng A/B/C/D trong một đề
-// chênh lệch tối đa 1 câu. Thuật toán luồng cực đại ưu tiên không lặp lại
-// chữ cái đáp án đúng của cùng một câu ở lượt trộn trước.
+// Phân bổ đáp án đúng theo hai nguyên tắc:
+// 1. Số lượng A/B/C/D trong cả đề chênh lệch tối đa 1 câu.
+// 2. Hai câu liền nhau không được có cùng chữ cái đáp án đúng.
+// Đồng thời ưu tiên đổi vị trí đáp án của từng câu so với lần làm gần nhất.
 function buildBalancedCorrectKeys(questions) {
   const letters = ['A', 'B', 'C', 'D'];
-  const groupNames = ['A', 'B', 'C', 'D', 'NONE'];
   const total = questions.length;
   if (!total) return [];
 
@@ -2277,110 +2277,76 @@ function buildBalancedCorrectKeys(questions) {
     return letters.includes(previous) ? previous : 'NONE';
   });
 
-  const groups = Object.fromEntries(groupNames.map(name => [name, []]));
-  previousKeys.forEach((previous, questionPosition) => {
-    groups[previous].push(questionPosition);
-  });
-
-  // Chia số lượng vị trí đúng thành các nhóm gần bằng nhau.
+  // Chia số lượng đáp án đúng thành bốn nhóm có số lượng gần bằng nhau.
   const baseCount = Math.floor(total / letters.length);
   const capacities = Object.fromEntries(letters.map(letter => [letter, baseCount]));
   shuffle(letters).slice(0, total % letters.length).forEach(letter => {
     capacities[letter] += 1;
   });
 
-  // Mạng luồng: nguồn -> nhóm đáp án cũ -> chữ cái mới -> đích.
-  // Nhóm A không nối tới cột A, nhóm B không nối tới cột B, v.v.
-  // Vì vậy luồng cực đại sẽ tìm số cách đổi vị trí đúng nhiều nhất có thể.
-  const source = 0;
-  const groupStart = 1;
-  const letterStart = groupStart + groupNames.length;
-  const sink = letterStart + letters.length;
-  const nodeCount = sink + 1;
-  const residual = Array.from({ length: nodeCount }, () => Array(nodeCount).fill(0));
+  const remaining = { ...capacities };
+  const assigned = [];
+  let previousAssigned = null;
 
-  groupNames.forEach((groupName, groupIndex) => {
-    const groupNode = groupStart + groupIndex;
-    residual[source][groupNode] = groups[groupName].length;
-    letters.forEach((letter, letterIndex) => {
-      if (groupName === 'NONE' || groupName !== letter) {
-        residual[groupNode][letterStart + letterIndex] = total;
-      }
-    });
-  });
-  letters.forEach((letter, letterIndex) => {
-    residual[letterStart + letterIndex][sink] = capacities[letter];
-  });
-
-  const initialCapacity = residual.map(row => [...row]);
-
-  // Edmonds–Karp trên mạng nhỏ (tối đa 11 đỉnh), có xáo thứ tự duyệt
-  // để kết quả không cố định giữa các lần trộn.
-  while (true) {
-    const parent = Array(nodeCount).fill(-1);
-    parent[source] = source;
-    const queue = [source];
-
-    for (let head = 0; head < queue.length && parent[sink] === -1; head++) {
-      const node = queue[head];
-      for (const nextNode of shuffle(Array.from({ length: nodeCount }, (_, index) => index))) {
-        if (parent[nextNode] === -1 && residual[node][nextNode] > 0) {
-          parent[nextNode] = node;
-          queue.push(nextNode);
-          if (nextNode === sink) break;
-        }
-      }
+  // Kiểm tra xem sau khi chọn một chữ cái, phần còn lại vẫn có thể xếp
+  // thành chuỗi không có hai chữ cái giống nhau đứng cạnh nhau hay không.
+  function canComplete(counts, slots, previousLetter) {
+    for (const letter of letters) {
+      const maxAllowed = letter === previousLetter
+        ? Math.floor(slots / 2)
+        : Math.ceil(slots / 2);
+      if (counts[letter] > maxAllowed) return false;
     }
-
-    if (parent[sink] === -1) break;
-
-    let amount = Infinity;
-    for (let node = sink; node !== source; node = parent[node]) {
-      amount = Math.min(amount, residual[parent[node]][node]);
-    }
-    for (let node = sink; node !== source; node = parent[node]) {
-      const previousNode = parent[node];
-      residual[previousNode][node] -= amount;
-      residual[node][previousNode] += amount;
-    }
+    return true;
   }
 
-  const assigned = Array(total).fill(null);
-  const remainingByGroup = Object.fromEntries(
-    groupNames.map(name => [name, shuffle([...groups[name]])])
-  );
+  for (let position = 0; position < total; position++) {
+    const slotsAfter = total - position - 1;
+    const candidates = shuffle(letters.filter(letter =>
+      remaining[letter] > 0 && letter !== previousAssigned
+    ));
 
-  // Gán trước tất cả câu có thể đổi sang chữ cái khác.
-  groupNames.forEach((groupName, groupIndex) => {
-    const groupNode = groupStart + groupIndex;
-    letters.forEach((letter, letterIndex) => {
-      const letterNode = letterStart + letterIndex;
-      const amount = initialCapacity[groupNode][letterNode] - residual[groupNode][letterNode];
-      for (let i = 0; i < amount; i++) {
-        const questionPosition = remainingByGroup[groupName].pop();
-        if (questionPosition !== undefined) assigned[questionPosition] = letter;
-      }
+    // Chỉ xét lựa chọn không khiến các câu còn lại rơi vào thế không thể xếp.
+    const viableCandidates = candidates.filter(letter => {
+      remaining[letter] -= 1;
+      const viable = canComplete(remaining, slotsAfter, letter);
+      remaining[letter] += 1;
+      return viable;
     });
-  });
 
-  // Chỉ những trường hợp không thể tránh lặp mới được dùng lại chữ cái cũ.
-  const unassigned = shuffle(assigned
-    .map((letter, index) => letter === null ? index : -1)
-    .filter(index => index >= 0));
-  const remainingCapacity = Object.fromEntries(letters.map(letter => {
-    const used = assigned.filter(value => value === letter).length;
-    return [letter, capacities[letter] - used];
-  }));
+    // Với tỷ lệ phân bổ gần đều, luôn tồn tại ít nhất một lựa chọn hợp lệ.
+    // Nhánh dự phòng chỉ nhằm bảo vệ quiz nếu thư viện được thay đổi bất thường.
+    const choices = viableCandidates.length ? viableCandidates : candidates;
 
-  unassigned.forEach(questionPosition => {
-    const previous = previousKeys[questionPosition];
-    const available = letters.filter(letter => remainingCapacity[letter] > 0);
-    const differentFromPrevious = available.filter(letter => letter !== previous);
-    const candidates = differentFromPrevious.length ? differentFromPrevious : available;
-    const chosenLetter = shuffle(candidates)[0];
-    assigned[questionPosition] = chosenLetter;
-    remainingCapacity[chosenLetter] -= 1;
-  });
+    // Ưu tiên không lặp vị trí đúng của chính câu hỏi so với lần trước.
+    // Nếu cùng mức ưu tiên, lấy chữ cái đang còn nhiều suất hơn để giữ cân bằng.
+    choices.sort((a, b) => {
+      const prev = previousKeys[position];
+      const aRepeatsPrevious = a === prev ? 1 : 0;
+      const bRepeatsPrevious = b === prev ? 1 : 0;
+      if (aRepeatsPrevious !== bRepeatsPrevious) {
+        return aRepeatsPrevious - bRepeatsPrevious;
+      }
+      return remaining[b] - remaining[a];
+    });
+
+    // Ngẫu nhiên trong nhóm lựa chọn có cùng ưu tiên để mỗi lần trộn có thứ tự khác.
+    const bestRepeatScore = choices.length
+      ? (choices[0] === previousKeys[position] ? 1 : 0)
+      : 0;
+    const bestRemainingCount = choices.length
+      ? remaining[choices[0]]
+      : 0;
+    const bestChoices = choices.filter(letter =>
+      (letter === previousKeys[position] ? 1 : 0) === bestRepeatScore &&
+      remaining[letter] === bestRemainingCount
+    );
+    const chosenLetter = bestChoices.length ? bestChoices[0] : choices[0];
+
+    assigned.push(chosenLetter);
+    remaining[chosenLetter] -= 1;
+    previousAssigned = chosenLetter;
+  }
 
   return assigned;
 }
