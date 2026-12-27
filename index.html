@@ -70,6 +70,15 @@
   .size-btn .size-number { display: block; font-size: 1.45rem; font-weight: 800; line-height: 1.2; }
   .size-btn .size-caption { display: block; font-size: .78rem; font-weight: 600; opacity: .82; margin-top: 3px; }
   .hint { color: var(--muted); font-size: .82rem; }
+  .shuffle-setting {
+    display: flex; justify-content: center; align-items: center; gap: 9px;
+    width: fit-content; max-width: 100%; margin: 12px auto 7px;
+    color: var(--primary-dark); font-size: .93rem; font-weight: 700; cursor: pointer;
+  }
+  .shuffle-setting input {
+    width: 18px; height: 18px; margin: 0; accent-color: var(--primary); flex: 0 0 auto;
+  }
+  .shuffle-setting-hint { margin: 0 auto 7px; }
   .toolbar {
     display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
     align-items: center; background: var(--card); padding: 13px 16px;
@@ -163,6 +172,11 @@
         <button class="btn-outline size-btn" onclick="startQuiz(100)"><span class="size-number">100</span><span class="size-caption">câu · chuyên sâu</span></button>
         <button class="btn-outline size-btn" onclick="startQuiz(ALL_QUESTIONS.length)"><span class="size-number" id="all-count">219</span><span class="size-caption">câu · toàn bộ</span></button>
       </div>
+      <label class="shuffle-setting" for="shuffle-answers">
+        <input type="checkbox" id="shuffle-answers" checked>
+        <span>Đảo thứ tự đáp án A–B–C–D mỗi lần trộn đề</span>
+      </label>
+      <p class="hint shuffle-setting-hint">Thứ tự câu hỏi luôn được trộn ngẫu nhiên. Bỏ chọn ô trên nếu muốn giữ nguyên vị trí đáp án.</p>
       <p class="hint">Mỗi lượt làm bài không lặp câu hỏi trong cùng một đề. Chọn “Toàn bộ” để luyện đủ ngân hàng câu hỏi.</p>
     </section>
 
@@ -2207,6 +2221,41 @@ function updateProgress() {
   document.getElementById('progress-label').textContent = percent + '%';
 }
 
+function createQuizQuestion(question, shuffleAnswers) {
+  // Sao chép câu hỏi để không làm thay đổi ngân hàng câu hỏi gốc.
+  const quizQuestion = { ...question };
+  if (!shuffleAnswers) return quizQuestion;
+
+  const optionKeys = ['A', 'B', 'C', 'D'].filter(key =>
+    Object.prototype.hasOwnProperty.call(question, key) &&
+    question[key] !== undefined && question[key] !== null && String(question[key]).trim() !== ''
+  );
+
+  if (optionKeys.length < 2) return quizQuestion;
+
+  // Trộn nội dung đáp án và mang theo cờ nhận diện đáp án đúng.
+  const shuffledOptions = shuffle(optionKeys.map(key => ({
+    text: question[key],
+    isCorrect: key === question.ans
+  })));
+
+  ['A', 'B', 'C', 'D'].forEach((key, index) => {
+    if (index < shuffledOptions.length) {
+      quizQuestion[key] = shuffledOptions[index].text;
+    } else {
+      delete quizQuestion[key];
+    }
+  });
+
+  // Cập nhật mã đáp án đúng theo vị trí mới để chấm điểm chính xác.
+  const correctIndex = shuffledOptions.findIndex(option => option.isCorrect);
+  if (correctIndex !== -1) {
+    quizQuestion.ans = ['A', 'B', 'C', 'D'][correctIndex];
+  }
+
+  return quizQuestion;
+}
+
 function startQuiz(size) {
   if (typeof size === 'number' && Number.isFinite(size) && size > 0) {
     currentQuizSize = Math.floor(size);
@@ -2217,7 +2266,9 @@ function startQuiz(size) {
   document.getElementById('quiz-area').classList.remove('hidden');
 
   const pool = shuffle(ALL_QUESTIONS);
-  currentSet = pool.slice(0, Math.min(currentQuizSize, pool.length));
+  const selectedQuestions = pool.slice(0, Math.min(currentQuizSize, pool.length));
+  const shuffleAnswers = document.getElementById('shuffle-answers')?.checked ?? true;
+  currentSet = selectedQuestions.map(question => createQuizQuestion(question, shuffleAnswers));
   userAnswers = {};
   quizSubmitted = false;
 
