@@ -172,11 +172,7 @@
         <button class="btn-outline size-btn" onclick="startQuiz(100)"><span class="size-number">100</span><span class="size-caption">câu · chuyên sâu</span></button>
         <button class="btn-outline size-btn" onclick="startQuiz(ALL_QUESTIONS.length)"><span class="size-number" id="all-count">219</span><span class="size-caption">câu · toàn bộ</span></button>
       </div>
-      <label class="shuffle-setting" for="shuffle-answers">
-        <input type="checkbox" id="shuffle-answers" checked>
-        <span>Đảo thứ tự đáp án A–B–C–D mỗi lần trộn đề</span>
-      </label>
-      <p class="hint shuffle-setting-hint">Đáp án đúng được phân bố cân bằng giữa A–D (chênh lệch tối đa 1 câu); hệ thống ưu tiên đổi vị trí đúng của từng câu so với lượt trước. Bỏ chọn ô trên nếu muốn giữ nguyên vị trí đáp án.</p>
+      <p class="hint shuffle-setting-hint"><strong>Tự động đảo đáp án:</strong> Mỗi lượt làm đề, hệ thống luôn xáo trộn vị trí A–B–C–D; đáp án đúng được phân bố cân bằng (chênh lệch tối đa 1 câu) và không xuất hiện cùng chữ cái ở hai câu liên tiếp.</p>
       <p class="hint">Mỗi lượt làm bài không lặp câu hỏi trong cùng một đề. Chọn “Toàn bộ” để luyện đủ ngân hàng câu hỏi.</p>
     </section>
 
@@ -2419,21 +2415,26 @@ function startQuiz(size) {
 
   const pool = shuffle(ALL_QUESTIONS);
   const selectedQuestions = pool.slice(0, Math.min(currentQuizSize, pool.length));
-  const shuffleAnswers = document.getElementById('shuffle-answers')?.checked ?? true;
+  // Đảo đáp án luôn bật: không cho phép giữ nguyên thứ tự gốc,
+  // vì thư viện có các câu mà đáp án đúng ban đầu đều nằm ở A.
+  const balancedCorrectKeys = buildBalancedCorrectKeys(selectedQuestions);
+  currentSet = selectedQuestions.map((question, index) => {
+    const quizQuestion = createQuizQuestion(question, true, balancedCorrectKeys[index]);
+    const sourceIndex = QUESTION_INDEX.get(question);
+    if (Number.isInteger(sourceIndex)) {
+      lastCorrectPositions.set(sourceIndex, balancedCorrectKeys[index]);
+    }
+    return quizQuestion;
+  });
+  saveLastCorrectPositions();
 
-  if (shuffleAnswers) {
-    const balancedCorrectKeys = buildBalancedCorrectKeys(selectedQuestions);
-    currentSet = selectedQuestions.map((question, index) => {
-      const quizQuestion = createQuizQuestion(question, true, balancedCorrectKeys[index]);
-      const sourceIndex = QUESTION_INDEX.get(question);
-      if (Number.isInteger(sourceIndex)) {
-        lastCorrectPositions.set(sourceIndex, balancedCorrectKeys[index]);
-      }
-      return quizQuestion;
-    });
-    saveLastCorrectPositions();
-  } else {
-    currentSet = selectedQuestions.map(question => createQuizQuestion(question, false));
+  // Kiểm tra an toàn sau khi tạo đề: không để hai đáp án đúng liên tiếp trùng chữ cái.
+  const actualCorrectKeys = currentSet.map(getCorrectOptionKey);
+  const hasAdjacentRepeat = actualCorrectKeys.some((key, index) =>
+    index > 0 && key === actualCorrectKeys[index - 1]
+  );
+  if (hasAdjacentRepeat) {
+    console.error('Lỗi phân phối đáp án đúng: phát hiện hai câu liên tiếp trùng vị trí.');
   }
   userAnswers = {};
   quizSubmitted = false;
