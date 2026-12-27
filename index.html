@@ -2242,6 +2242,12 @@ function escapeHtml(value) {
 }
 
 function getCorrectOptionKey(q) {
+  // Dùng khóa đã lưu sau khi đảo để tránh nhầm khi các phương án trùng nội dung.
+  if (q && ['A', 'B', 'C', 'D'].includes(q._correctKey)) {
+    return q._correctKey;
+  }
+
+  // Dự phòng cho câu hỏi gốc hoặc câu chưa được đảo.
   return ['A', 'B', 'C', 'D'].find(key =>
     Object.prototype.hasOwnProperty.call(q, key) && q[key] === q.ans
   ) || '';
@@ -2382,33 +2388,57 @@ function buildBalancedCorrectKeys(questions) {
 function createQuizQuestion(question, shuffleAnswers, targetCorrectKey) {
   // Sao chép câu hỏi để không làm thay đổi ngân hàng câu hỏi gốc.
   const quizQuestion = { ...question };
-  if (!shuffleAnswers) return quizQuestion;
 
   const optionKeys = ['A', 'B', 'C', 'D'].filter(key =>
     Object.prototype.hasOwnProperty.call(question, key) &&
-    question[key] !== undefined && question[key] !== null && String(question[key]).trim() !== ''
+    question[key] !== undefined &&
+    question[key] !== null &&
+    String(question[key]).trim() !== ''
   );
-  if (optionKeys.length < 2) return quizQuestion;
+
+  if (!optionKeys.length) return quizQuestion;
+
+  // Trong ngân hàng hiện tại, ans lưu NỘI DUNG đáp án đúng, không phải A/B/C/D.
+  const correctText = question.ans;
+  const sourceCorrectKey = optionKeys.find(key => question[key] === correctText);
+
+  // Nếu dữ liệu câu hỏi không khớp, giữ nguyên câu để tránh làm sai đáp án.
+  if (!sourceCorrectKey) return quizQuestion;
+
+  // Khi không bật đảo đáp án, giữ nguyên thứ tự gốc nhưng vẫn lưu khóa đúng.
+  if (!shuffleAnswers || optionKeys.length < 2) {
+    quizQuestion._correctKey = sourceCorrectKey;
+    return quizQuestion;
+  }
 
   const displayKeys = ['A', 'B', 'C', 'D'].slice(0, optionKeys.length);
-  const correctText = question.ans;
   const correctKey = displayKeys.includes(targetCorrectKey)
     ? targetCorrectKey
     : shuffle(displayKeys)[0];
+
+  // Loại một lần nội dung đáp án đúng khỏi danh sách phương án nhiễu.
   const distractorsInSource = optionKeys.map(key => question[key]);
-  const correctTextIndex = distractorsInSource.findIndex(text => text === correctText);
+  const correctTextIndex = distractorsInSource.findIndex(value => value === correctText);
   if (correctTextIndex < 0) return quizQuestion;
   distractorsInSource.splice(correctTextIndex, 1);
+
   const distractors = shuffle(distractorsInSource);
-
   let distractorIndex = 0;
-  displayKeys.forEach(key => {
-    quizQuestion[key] = key === correctKey ? correctText : distractors[distractorIndex++];
-  });
-  ['A', 'B', 'C', 'D'].slice(displayKeys.length).forEach(key => delete quizQuestion[key]);
 
-  // Đáp án đúng được gán theo vị trí cân bằng đã phân bổ ở trên.
+  displayKeys.forEach(key => {
+    quizQuestion[key] = key === correctKey
+      ? correctText
+      : distractors[distractorIndex++];
+  });
+
+  ['A', 'B', 'C', 'D'].slice(displayKeys.length).forEach(key => {
+    delete quizQuestion[key];
+  });
+
+  // Giữ ans là NỘI DUNG đáp án đúng; lưu riêng chữ cái để chấm điểm.
   quizQuestion.ans = correctText;
+  quizQuestion._correctKey = correctKey;
+
   return quizQuestion;
 }
 
@@ -2483,7 +2513,8 @@ function selectAnswer(idx, chosen) {
   if (!q || !['A', 'B', 'C', 'D'].includes(chosen)) return;
 
   userAnswers[idx] = chosen;
-  const isCorrect = q[chosen] === q.ans;
+  const correctKey = getCorrectOptionKey(q);
+  const isCorrect = chosen === correctKey;
   const card = document.getElementById('q-' + idx);
   const feedback = document.getElementById('fb-' + idx);
 
@@ -2495,7 +2526,7 @@ function selectAnswer(idx, chosen) {
     const optionKey = label.dataset.opt;
     const radio = label.querySelector('input');
     radio.disabled = true;
-    if (q[optionKey] === q.ans) label.classList.add('correct-opt');
+    if (optionKey === correctKey) label.classList.add('correct-opt');
     if (optionKey === chosen) label.classList.add('selected');
     if (optionKey === chosen && !isCorrect) label.classList.add('wrong-opt');
   });
@@ -2530,7 +2561,8 @@ function submitQuiz() {
     const chosen = userAnswers[idx];
     const card = document.getElementById('q-' + idx);
 
-    if (chosen && q[chosen] === q.ans) {
+    const correctKey = getCorrectOptionKey(q);
+    if (chosen && chosen === correctKey) {
       correct++;
       return;
     }
@@ -2552,7 +2584,7 @@ function submitQuiz() {
         label.classList.add('disabled');
         const radio = label.querySelector('input');
         radio.disabled = true;
-        if (q[label.dataset.opt] === q.ans) label.classList.add('correct-opt');
+        if (label.dataset.opt === correctKey) label.classList.add('correct-opt');
       });
       const feedback = document.getElementById('fb-' + idx);
       const explanation = q.expl ? `<div>${escapeHtml(q.expl)}</div>` : '';
